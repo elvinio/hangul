@@ -1,69 +1,1355 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hangul Builder v6.1</title>
-<style>
-:root{color-scheme:light dark;--bg:#f3f5fa;--panel:#fff;--ink:#182237;--muted:#56647a;--line:#d9e0eb;--accent:#234fc6;--soft:#e8efff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,sans-serif}main{max-width:780px;margin:auto;padding:16px}h1{font-size:25px;margin:0 0 4px}p{margin:5px 0 12px;color:var(--muted);line-height:1.5}.result{position:sticky;top:0;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;box-shadow:0 4px 16px #0001;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.glyph{font-size:76px;line-height:1.1;text-align:center;font-family:system-ui,sans-serif}.roman{font-size:28px;font-weight:750;overflow-wrap:anywhere}.parts{color:var(--muted);font-size:15px}.result .actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1;min-width:80px}button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:10px;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}button[disabled]{opacity:.45;cursor:default}section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:12px}h2{font-size:16px;margin:0 0 9px}.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px}.key{min-height:60px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.key span{font-size:25px;line-height:1.2}.key small{font-size:12px;color:var(--muted);line-height:1.2}.key[aria-pressed=true]{background:var(--soft);border:2px solid var(--accent);padding:4px 1px;color:var(--accent)}.examples{display:flex;gap:7px;flex-wrap:wrap}.examples button{padding:7px 12px}.word{font-size:26px;overflow-wrap:anywhere;min-height:36px}.notice{font-size:13px;color:var(--muted);line-height:1.45}.note{grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.4;min-height:18px}.status{font-size:13px;color:var(--muted);min-height:18px;margin:4px 0}label{font-size:14px;color:var(--muted)}@media(prefers-color-scheme:dark){:root{--bg:#111827;--panel:#1d293a;--ink:#edf3ff;--muted:#adbad0;--line:#394960;--accent:#94b2ff;--soft:#293e65}button.primary{color:#142040}}@media(max-width:380px){main{padding:9px}.keys{grid-template-columns:repeat(6,minmax(0,1fr))}.glyph{font-size:64px}.key small{font-size:11px}}
+<!-- Maintenance refactor of v6.2. UI, dictionary, storage schema and translation provider retained. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width,initial-scale=1" name="viewport"/>
+    <title>Hangul Builder v6.3</title>
+    <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5fa;
+  --panel: #fff;
+  --ink: #182237;
+  --muted: #56647a;
+  --line: #d9e0eb;
+  --accent: #234fc6;
+  --soft: #e8efff;
+}
 
-.wordPanel{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;min-width:0}.wordHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}.word{font-size:30px;line-height:1.35;white-space:pre-wrap;min-height:40px;margin-top:3px}.wordRoman{font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;min-height:18px;margin:2px 0 6px}.wordPanel .actions button{min-width:52px;padding:7px 5px;font-size:13px}.wordPanel .actions{gap:5px}.result .note:empty{display:none}.result .glyph{font-size:56px}.result .actions button{padding:8px 6px}.feedback{font-size:12px;color:var(--muted);min-height:16px}.wordPlaceholder{color:var(--muted);font-size:16px}.result{top:0;margin:8px 0 12px}.result .word{max-height:85px;overflow:auto}.wordPanel h2{margin:0}.wordPanel .wordRoman{max-height:50px;overflow:auto} @media(max-height:550px){.result{position:relative}} 
+* {
+  box-sizing: border-box;
+}
 
-.translation{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:grid;gap:5px}.translationHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}.translationHeader button{font-size:13px;padding:6px 10px;min-height:35px}.translationText{font-size:19px;font-weight:650;overflow-wrap:anywhere;max-height:100px;overflow:auto}.translationText:empty{display:none}.translationStatus{font-size:12px;color:var(--muted);line-height:1.35}.translationFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}.translationFooter label{font-size:12px;display:flex;align-items:center;gap:4px}.translationFooter a{color:var(--accent);font-size:12px}.translationFooter a[hidden]{display:none}.result{max-height:75vh;overflow:auto}@media(max-height:550px){.result{max-height:none;overflow:visible}}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px system-ui,-apple-system,sans-serif;
+}
+
+main {
+  margin: auto;
+}
+
+h1 {
+  margin: 0 0 4px;
+}
+
+p {
+  margin: 5px 0 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.result {
+  position: sticky;
+  z-index: 2;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #0001;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.glyph {
+  font-size: 76px;
+  line-height: 1.1;
+  text-align: center;
+  font-family: system-ui,sans-serif;
+}
+
+.roman {
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.parts {
+  color: var(--muted);
+}
+
+.result .actions {
+  grid-column: 1/-1;
+}
+
+.actions button {
+  flex: 1;
+  min-width: 80px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 9px;
+  padding: 10px;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+button[disabled] {
+  opacity: .45;
+  cursor: default;
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 10px 0;
+  padding: 12px;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 9px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(49px,1fr));
+  gap: 5px;
+}
+
+.key {
+  min-height: 60px;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.key span {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.key small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.key[aria-pressed=true] {
+  border: 2px solid var(--accent);
+  padding: 4px 1px;
+}
+
+.examples {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.examples button {
+  padding: 7px 12px;
+}
+
+.word {
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.note {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+  min-height: 18px;
+}
+
+.status {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 18px;
+  margin: 4px 0;
+}
+
+label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    --bg: #111827;
+    --panel: #1d293a;
+    --ink: #edf3ff;
+    --muted: #adbad0;
+    --line: #394960;
+    --accent: #94b2ff;
+    --soft: #293e65;
+  }
+  button.primary {
+    color: #142040;
+  }
+}
+
+@media (max-width:380px) {
+  main {
+    padding: 9px;
+  }
+  .keys {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+  }
+  .glyph {
+    font-size: 64px;
+  }
+  .key small {
+    font-size: 11px;
+  }
+}
+
+.wordPanel {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  min-width: 0;
+}
+
+.wordHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.word {
+  font-size: 30px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  min-height: 40px;
+  margin-top: 3px;
+}
+
+.wordRoman {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  min-height: 18px;
+  margin: 2px 0 6px;
+}
+
+.wordPanel .actions button {
+  min-width: 52px;
+  padding: 7px 5px;
+  font-size: 13px;
+}
+
+.wordPanel .actions {
+  gap: 5px;
+}
+
+.feedback {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.wordPlaceholder {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.wordPanel h2 {
+  margin: 0;
+}
+
+.wordPanel .wordRoman {
+  overflow: auto;
+}
+
+.translation {
+  margin-top: 8px;
+  padding-top: 8px;
+  display: grid;
+}
+
+.translationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.translationHeader button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 35px;
+}
+
+.translationText {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+.translationText:empty {
+  display: none;
+}
+
+.translationStatus {
+  color: var(--muted);
+}
+
+.translationFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.translationFooter label {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.translationFooter a {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.translationFooter a[hidden] {
+  display: none;
+}
+
+@media (max-height:550px) {
+  .result {
+    max-height: none;
+    overflow: visible;
+  }
+}
 
 /* v4: compact two-part results and persistent three-column keyboard */
-main{padding:10px;max-width:780px}h1{font-size:20px}main>p{font-size:13px;margin:3px 0 6px}.result{display:block;padding:9px;top:0;margin:6px 0 9px;border-radius:12px;max-height:none;overflow:visible}.wordPanel{border:0;padding:0}.phraseGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.phraseSide{min-width:0}.wordHeading{font-size:12px;flex-wrap:wrap;gap:2px 5px}.wordHeading .notice{font-size:10px}.result .word{font-size:24px;min-height:25px;line-height:1.22;max-height:70px;margin:4px 0 0}.result .word.wordPlaceholder{font-size:14px}.wordPanel .wordRoman{font-size:12px;min-height:0;margin:2px 0 4px;max-height:38px}.translation{border-top:0;border-left:1px solid var(--line);padding:0 0 0 8px;margin:0;min-width:0;gap:3px}.translationHeader{font-size:12px}.translationText{font-size:17px;line-height:1.25;max-height:70px}.translationStatus{font-size:10px;line-height:1.25}.result .actions{display:flex;flex-wrap:nowrap;gap:4px}.result .phraseActions{margin-top:6px}.result .actions button{font-size:12px;min-width:0;min-height:35px;padding:5px 4px;white-space:nowrap;flex:1 1 auto}.translationFooter{margin:4px 0 1px}.translationFooter label,.translationFooter a{font-size:11px}.translationFooter input{margin:0}.syllablePanel{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);margin-top:5px;padding-top:6px}.result .glyph{font-size:34px;flex:0 0 38px;text-align:left}.syllableDetails{min-width:38px;flex:1}.roman{font-size:17px;line-height:1.15}.parts{font-size:11px;line-height:1.2}.result .syllableActions{flex:0 1 auto}.result .syllableActions button{padding:5px 7px;min-height:36px}.result .note,.feedback{font-size:10px;line-height:1.25;min-height:0;margin-top:3px}.inputColumns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:start}.inputColumns section{padding:5px;margin:0;min-width:0;border-radius:9px}.inputColumns h2{font-size:13px;line-height:1.2;margin:1px 0 6px;white-space:nowrap}.inputColumns h2 span{display:block;color:var(--muted);font-size:10px;font-weight:400}.inputColumns .keys{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.inputColumns .key{min-width:0;min-height:44px;padding:3px 0;border-radius:6px}.inputColumns .key[aria-pressed=true]{padding:2px 0}.inputColumns .key span{font-size:23px}.inputColumns .key small{font-size:10px}.inputColumns .key[aria-pressed=true] small{color:var(--ink)}
-@media(min-width:480px){.inputColumns{gap:8px}.inputColumns section{padding:8px}.inputColumns .keys{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.inputColumns h2 span{display:inline}.result .actions button{font-size:13px}.result .glyph{font-size:40px;flex-basis:48px}.roman{font-size:20px}}@media(max-height:550px){.result{position:relative}}@media(max-width:340px){main{padding:5px}.result{padding:6px}.result .actions button{font-size:11px;padding:4px 2px}.result .syllableActions button{padding:4px}.inputColumns section{padding:3px}.inputColumns h2{font-size:12px}}
 
-:root{--initial:#245ec0;--vowel:#137447;--final:#995b12;--initialbg:#eaf1ff;--vowelbg:#e7f6ed;--finalbg:#fff1dd} @media(prefers-color-scheme:dark){:root{--initial:#a8c6ff;--vowel:#8de1b0;--final:#ffd08a;--initialbg:#263c60;--vowelbg:#213f34;--finalbg:#493822}}
-#initial,.initialPart{--group:var(--initial);--groupbg:var(--initialbg)}#vowel,.vowelPart{--group:var(--vowel);--groupbg:var(--vowelbg)}#final,.finalPart{--group:var(--final);--groupbg:var(--finalbg)}.key span,.part{color:var(--group)}.part{font-weight:750;background:var(--groupbg);border-radius:3px;padding:0 2px}.key[aria-pressed=true]{background:var(--groupbg);border-color:var(--group);color:var(--group)}.wordChar{font-size:inherit;padding:0 2px;border:0;background:transparent;border-bottom:1px dotted var(--muted);border-radius:2px;line-height:1.2}.wordChar.editing{background:var(--soft);outline:2px solid var(--accent)}.wordSpace{white-space:pre}.wordRoman{overflow-wrap:anywhere}.spoken{font-size:11px;color:var(--muted);margin:2px 0;overflow-wrap:anywhere}.spoken strong{color:var(--ink)}.options{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.options label{font-size:12px}.options select{font:inherit;font-size:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px}.suggestions{display:flex;gap:4px;overflow-x:auto;padding:4px 0}.suggestions:empty{display:none}.suggestions button{flex:0 0 auto;max-width:145px;text-align:left;padding:4px 7px;font-size:13px}.suggestions small{display:block;color:var(--muted);font-size:10px;white-space:normal}.result .word{max-height:90px}.savedRow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}.savedRow .load{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}.savedRow small{display:block;color:var(--muted)}.savedRow button{padding:6px}.savedHead{display:flex;justify-content:space-between;align-items:center;gap:5px}.savedHead button{font-size:12px;padding:5px}.wordHeading button{padding:0 5px;font-size:17px;line-height:1.2}.inputColumns section:nth-child(1) h2{color:var(--initial)}.inputColumns section:nth-child(2) h2{color:var(--vowel)}.inputColumns section:nth-child(3) h2{color:var(--final)}.inputColumns .key small{overflow-wrap:anywhere}.result .syllableActions button{white-space:normal}.result .glyph{flex-basis:38px}.savedEmpty{font-size:12px;color:var(--muted)}.result .wordRoman{max-height:38px}.result .spoken{max-height:38px;overflow:auto}
+main {
+  padding: 10px;
+  max-width: 780px;
+}
+
+h1 {
+  font-size: 20px;
+}
+
+main>p {
+  font-size: 13px;
+  margin: 3px 0 6px;
+}
+
+.result {
+  display: block;
+  top: 0;
+  border-radius: 12px;
+  max-height: none;
+  overflow: visible;
+}
+
+.wordPanel {
+  border: 0;
+  padding: 0;
+}
+
+.phraseGrid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.phraseSide {
+  min-width: 0;
+}
+
+.wordHeading {
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+
+.wordHeading .notice {
+  font-size: 10px;
+}
+
+.result .word {
+  margin: 4px 0 0;
+}
+
+.result .word.wordPlaceholder {
+  font-size: 14px;
+}
+
+.wordPanel .wordRoman {
+  font-size: 12px;
+  min-height: 0;
+  margin: 2px 0 4px;
+  max-height: 38px;
+}
+
+.translation {
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 0 0 8px;
+  margin: 0;
+  min-width: 0;
+  gap: 3px;
+}
+
+.translationHeader {
+  font-size: 12px;
+}
+
+.translationText {
+  font-size: 17px;
+  line-height: 1.25;
+  max-height: 70px;
+}
+
+.translationStatus {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.result .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.result .actions button {
+  font-size: 12px;
+  min-width: 0;
+  padding: 5px 4px;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.translationFooter {
+  margin: 4px 0 1px;
+}
+
+.translationFooter label,.translationFooter a {
+  font-size: 11px;
+}
+
+.translationFooter input {
+  margin: 0;
+}
+
+.syllablePanel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 6px;
+}
+
+.result .glyph {
+  font-size: 34px;
+  flex: 0 0 38px;
+  text-align: left;
+}
+
+.syllableDetails {
+  min-width: 38px;
+  flex: 1;
+}
+
+.roman {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.parts {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.result .syllableActions {
+  flex: 0 1 auto;
+}
+
+.result .syllableActions button {
+  padding: 5px 7px;
+  min-height: 36px;
+}
+
+.result .note,.feedback {
+  font-size: 10px;
+  line-height: 1.25;
+  min-height: 0;
+  margin-top: 3px;
+}
+
+.inputColumns {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+  align-items: start;
+}
+
+.inputColumns section {
+  padding: 5px;
+  margin: 0;
+  min-width: 0;
+  border-radius: 9px;
+}
+
+.inputColumns h2 {
+  font-size: 13px;
+  line-height: 1.2;
+  margin: 1px 0 6px;
+  white-space: nowrap;
+}
+
+.inputColumns h2 span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.inputColumns .keys {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 3px;
+}
+
+.inputColumns .key {
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 0;
+  border-radius: 6px;
+}
+
+.inputColumns .key[aria-pressed=true] {
+  padding: 2px 0;
+}
+
+.inputColumns .key span {
+  font-size: 23px;
+}
+
+.inputColumns .key small {
+  font-size: 10px;
+}
+
+.inputColumns .key[aria-pressed=true] small {
+  color: var(--ink);
+}
+
+@media (min-width:480px) {
+  .inputColumns {
+    gap: 8px;
+  }
+  .inputColumns section {
+    padding: 8px;
+  }
+  .inputColumns .keys {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 4px;
+  }
+  .inputColumns h2 span {
+    display: inline;
+  }
+  .result .actions button {
+    font-size: 13px;
+  }
+  .result .glyph {
+    font-size: 40px;
+    flex-basis: 48px;
+  }
+  .roman {
+    font-size: 20px;
+  }
+}
+
+@media (max-width:340px) {
+  main {
+    padding: 5px;
+  }
+  .result {
+    padding: 6px;
+  }
+  .result .actions button {
+    font-size: 11px;
+    padding: 4px 2px;
+  }
+  .result .syllableActions button {
+    padding: 4px;
+  }
+  .inputColumns section {
+    padding: 3px;
+  }
+  .inputColumns h2 {
+    font-size: 12px;
+  }
+}
+
+:root {
+  --initial: #245ec0;
+  --vowel: #137447;
+  --final: #995b12;
+  --initialbg: #eaf1ff;
+  --vowelbg: #e7f6ed;
+  --finalbg: #fff1dd;
+}
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    --initial: #a8c6ff;
+    --vowel: #8de1b0;
+    --final: #ffd08a;
+    --initialbg: #263c60;
+    --vowelbg: #213f34;
+    --finalbg: #493822;
+  }
+}
+
+#initial,.initialPart {
+  --group: var(--initial);
+  --groupbg: var(--initialbg);
+}
+
+#vowel,.vowelPart {
+  --group: var(--vowel);
+  --groupbg: var(--vowelbg);
+}
+
+#final,.finalPart {
+  --group: var(--final);
+  --groupbg: var(--finalbg);
+}
+
+.key span,.part {
+  color: var(--group);
+}
+
+.part {
+  font-weight: 750;
+  background: var(--groupbg);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.key[aria-pressed=true] {
+  background: var(--groupbg);
+  border-color: var(--group);
+  color: var(--group);
+}
+
+.wordChar {
+  font-size: inherit;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  border-bottom: 1px dotted var(--muted);
+  border-radius: 2px;
+  line-height: 1.2;
+}
+
+.wordChar.editing {
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+}
+
+.wordSpace {
+  white-space: pre;
+}
+
+.wordRoman {
+  overflow-wrap: anywhere;
+}
+
+.spoken {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.spoken strong {
+  color: var(--ink);
+}
+
+.options {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.options label {
+  font-size: 12px;
+}
+
+.options select {
+  font: inherit;
+  font-size: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px;
+}
+
+.suggestions {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.suggestions:empty {
+  display: none;
+}
+
+.suggestions button {
+  flex: 0 0 auto;
+  max-width: 145px;
+  text-align: left;
+  padding: 4px 7px;
+  font-size: 13px;
+}
+
+.suggestions small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: normal;
+}
+
+.savedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+
+.savedRow .load {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.savedRow small {
+  display: block;
+  color: var(--muted);
+}
+
+.savedRow button {
+  padding: 6px;
+}
+
+.savedHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+
+.savedHead button {
+  font-size: 12px;
+  padding: 5px;
+}
+
+.wordHeading button {
+  padding: 0 5px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.inputColumns section:nth-child(1) h2 {
+  color: var(--initial);
+}
+
+.inputColumns section:nth-child(2) h2 {
+  color: var(--vowel);
+}
+
+.inputColumns section:nth-child(3) h2 {
+  color: var(--final);
+}
+
+.inputColumns .key small {
+  overflow-wrap: anywhere;
+}
+
+.result .syllableActions button {
+  white-space: normal;
+}
+
+.result .glyph {
+  flex-basis: 38px;
+}
+
+.savedEmpty {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Keep the touch keyboard stationary as previews and translations change. */
-.result .word{height:58px;min-height:58px;max-height:58px;overflow:auto}
-.result .wordRoman{height:30px;max-height:30px;overflow:auto}
-.result .spoken{height:30px;max-height:30px;overflow:auto}
-.result .translationText{display:block;height:58px;max-height:58px;overflow:auto}
-.result .translationText:empty{display:block}
-.result .translationStatus{height:30px;overflow:auto}
-.result .suggestions{display:flex;height:44px;min-height:44px;align-items:center}
-.result .suggestions:empty{display:flex}
-.result .suggestions button{max-height:40px;overflow:auto}
-.result .note,.result .feedback{height:25px;min-height:25px;overflow:auto;margin-top:2px}
-.result .note:empty{display:block}
-.result .wordChar.draft{color:var(--accent);background:var(--soft);border-bottom:2px solid var(--accent)}
-.result .wordHeading{min-height:24px}
-.result .translationFooter{min-height:18px}
-</style></head><body><main><h1>Hangul Builder v6.1 · 한글</h1><p>Choose 1, 2 and optionally 3. The phrase updates as you type; the next initial saves the syllable.</p>
-<div class="result">
-<div class="wordPanel">
-  <div class="phraseGrid">
-    <div class="phraseSide"><div class="wordHeading"><span>Korean phrase</span><span id="count" class="notice">0 syllables</span><button id="fav" title="Save favourite" aria-label="Toggle favourite">☆</button></div><div id="word" class="word" lang="ko" aria-live="polite"></div><div class="wordRoman" id="wordRoman"></div><div class="spoken" id="spoken"></div></div>
-    <div class="translation"><div class="translationHeader"><strong>English</strong></div><div id="translationText" class="translationText" lang="en" aria-live="polite"></div><div id="translationStatus" class="translationStatus" role="status">Add Korean characters to translate.</div></div>
-  </div>
-  <div class="actions phraseActions"><button class="primary" id="speakWord">🔊 Read all</button><button id="translate" type="button" class="primary" disabled>Translate</button><button id="space">Space</button><button id="back" aria-label="Delete last character" title="Delete last character">⌫</button><button id="clear">Clear</button><button id="copy">Copy</button></div>
-  <div class="translationFooter"><label><input type="checkbox" id="autoTranslate" checked> Auto-translate</label><a id="translationFallback" target="_blank" rel="noopener noreferrer" hidden>Google Translate</a></div>
-</div>
-<div id="suggestions" class="suggestions" aria-label="Suggested words"></div><div class="syllablePanel"><div id="glyph" class="glyph" lang="ko">아</div><div class="syllableDetails" aria-live="polite"><div id="roman" class="roman">a</div><div id="parts" class="parts"></div></div><div class="actions syllableActions"><button class="primary" id="speak" aria-label="Listen to syllable">🔊 Listen</button><button class="primary" id="add">+ Add</button><button id="reset" aria-label="Reset syllable">Reset</button></div></div>
-<div id="note" class="note"></div><div id="feedback" class="feedback" role="status">Build a syllable, then tap + Add.</div>
-</div>
-<div class="options"><label><input type="checkbox" id="autoAdd" checked> Auto-add</label><label>Order <select id="sort"><option value="frequency">Frequency</option><option value="shape">Shape</option><option value="alphabetical">Alphabetical</option></select></label></div><div class="inputColumns"><section><h2>1. Initial <span>(consonant)</span></h2><div class="keys" id="initial"></div></section>
-<section><h2>2. Vowel <span>(required)</span></h2><div class="keys" id="vowel"></div></section>
-<section><h2>3. Final <span>(optional)</span></h2><div class="keys" id="final"></div></section></div>
-<section><div class="savedHead"><h2>★ Favourites</h2></div><div id="favourites"></div></section><section><div class="savedHead"><h2>Translation history</h2><button id="clearHistory">Clear history</button></div><div id="history"></div></section><section><h2>Try a syllable</h2><div class="examples" id="examples"></div></section>
-<section><h2>Building longer words and phrases</h2><p class="notice">Tap an initial, then a vowel and optional final. With Auto-add enabled, your current syllable appears immediately in blue in the phrase, and the next initial saves it. You can continue without pressing + Add. + Add commits manually. Tap an existing character to edit it; + Save replaces it. Space, Read all and Translate commit a pending complete syllable first. Suggestions complete the current word from the offline travel dictionary. Spoken pronunciation is an estimate, not a complete Korean phonology engine.</p></section>
-<section><h2>Pronunciation tips</h2><p class="notice">ㅇ is silent at the beginning and sounds like “ng” at the end. Final ㄱ, ㄷ and ㅂ are unreleased k, t and p. Initial g/d/b can sound closer to k/t/p. The vowels ㅐ (ae) and ㅔ (e) sound nearly identical for many modern speakers. Romanization is a guide, not English phonetic spelling.</p><label><input type="checkbox" id="slow"> Slow playback</label><div id="status" class="status" role="status"></div><p class="notice">Works offline for syllable building. Audio requires a Korean text-to-speech voice in your browser or device; some voices require internet. Translation uses MyMemory and sends your assembled Korean phrase to that service over the internet. Automatic translation waits 1.5 seconds after you edit the phrase. Turn off Auto-translate to translate only when you tap Translate. Results may be inaccurate for incomplete words. Cached translations remain on this device when local storage is available.</p></section>
-<p class="notice">Keyboard order: most frequent first, based on <a style="color:var(--accent)" href="https://ftp.kref.altervista.org/kreffrequency.html" target="_blank" rel="noopener noreferrer">a frequency analysis of 7,000 Korean words</a> (17,691 syllables). Actual frequencies vary by text; ties follow the source order.</p>
-</main><script>
+
+.result .word {
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  overflow: auto;
+}
+
+.result .wordRoman {
+  height: 30px;
+  max-height: 30px;
+  overflow: auto;
+}
+
+.result .spoken {
+  height: 30px;
+  max-height: 30px;
+  overflow: auto;
+}
+
+.result .translationText {
+  display: block;
+  height: 58px;
+  max-height: 58px;
+  overflow: auto;
+}
+
+.result .translationText:empty {
+  display: block;
+}
+
+.result .translationStatus {
+  height: 30px;
+  overflow: auto;
+}
+
+.result .suggestions {
+  display: flex;
+}
+
+.result .suggestions:empty {
+  display: flex;
+}
+
+.result .note,.result .feedback {
+  height: 25px;
+  min-height: 25px;
+  overflow: auto;
+  margin-top: 2px;
+}
+
+.result .note:empty {
+  display: block;
+}
+
+.result .wordChar.draft {
+  color: var(--accent);
+  background: var(--soft);
+  border-bottom: 2px solid var(--accent);
+}
+
+.result .wordHeading {
+  min-height: 24px;
+}
+
+/* Fixed-size result slots, with an explicit expanded view. */
+.result .translationHeader button {
+  font-size: 11px; padding: 2px 6px; min-height: 22px; height: 22px;
+  white-space: nowrap;
+}
+.result .translationHeader { gap: 3px; }
+.result .wordChar.editing { color: var(--accent); }
+#storageWarning { color: var(--ink); }
+
+
+.result {
+  padding: 7px;
+  margin: 5px 0 7px;
+}
+
+.result .wordHeading,.result .translationHeader {
+  height: 24px;
+  min-height: 24px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.result .wordHeading .notice {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result .word,.result .translationText {
+  height: 34px;
+  min-height: 34px;
+  max-height: 34px;
+  margin: 0;
+  overflow: auto;
+}
+
+.result .word {
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.result .wordRoman,.result .translationStatus {
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  margin: 1px 0;
+  overflow: auto;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.result .spoken,.result .note,.result .note:empty {
+  display: none;
+}
+
+.result .translationFooter {
+  height: 20px;
+  min-height: 20px;
+  margin: 2px 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.result .phraseActions {
+  margin-top: 3px;
+}
+
+.result .actions button {
+  min-height: 34px;
+}
+
+.result .suggestions {
+  height: 40px;
+  min-height: 40px;
+  padding: 2px 0;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.result .suggestions button {
+  height: 35px;
+  max-height: 35px;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 2px 6px;
+}
+
+.result .suggestions small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result .suggestions .suggestionHint {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.result .syllablePanel {
+  height: 47px;
+  margin-top: 2px;
+  padding-top: 3px;
+  overflow: hidden;
+}
+
+.result .syllableDetails {
+  overflow: hidden;
+  max-height: 42px;
+}
+
+.result .feedback {
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: auto;
+  margin: 1px 0 0;
+}
+
+.result[data-layout="detailed"] .word,.result[data-layout="detailed"] .translationText {
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+}
+
+.result[data-layout="detailed"] .wordRoman,.result[data-layout="detailed"] .translationStatus {
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  white-space: normal;
+  line-height: 14px;
+}
+
+.result[data-layout="detailed"] .spoken,.result[data-layout="detailed"] .note,.result[data-layout="detailed"] .note:empty {
+  display: block;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  overflow: auto;
+  line-height: 13px;
+  margin: 2px 0 0;
+}
+
+.result[data-layout="detailed"] .feedback {
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  white-space: normal;
+  line-height: 13px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 3px 0 6px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 29px;
+  white-space: nowrap;
+}
+
+.options label select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+.options button {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 5px;
+}
+
+.options input {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.key small {
+  white-space: nowrap;
+}
+
+.wordLiteral {
+  white-space: pre-wrap;
+}
+
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  width: min(94vw,500px);
+  max-height: 85dvh;
+  overflow: auto;
+  box-shadow: 0 10px 40px #0004;
+}
+
+dialog::backdrop {
+  background: #0007;
+}
+
+dialog h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+dialog .dialogHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+dialog .dialogHead button {
+  padding: 5px 10px;
+}
+
+dialog textarea,dialog input[type=search] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+dialog textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+dialog .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.searchResults {
+  max-height: 45dvh;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.searchResults button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 5px 0;
+  padding: 8px;
+}
+
+.searchResults strong {
+  font-size: 21px;
+  margin-right: 8px;
+}
+
+.searchResults small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.searchResults .notice {
+  padding: 5px 0;
+}
+
+@media (max-width:380px) {
+  .result .wordHeading .notice {
+    font-size: 9px;
+  }
+  .result .actions button {
+    font-size: 11px;
+  }
+  .options label {
+    font-size: 11px;
+  }
+}
+
+@media (max-height:550px) {
+  .result {
+    position: relative;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hangul Builder v6.3 · 한글</h1>
+      <p>Choose 1, 2 and optionally 3. The phrase updates as you type; the next initial saves the syllable.</p>
+      <div class="result" data-layout="compact" id="resultPanel">
+        <div class="wordPanel">
+          <div class="phraseGrid">
+            <div class="phraseSide">
+              <div class="wordHeading">
+                <span>Korean phrase</span>
+                <span class="notice" id="count">0 syllables</span>
+                <button aria-label="Toggle favourite" id="fav" title="Save favourite">☆</button>
+              </div>
+              <div aria-live="polite" class="word" id="word" lang="ko"></div>
+              <div class="wordRoman" id="wordRoman"></div>
+              <div class="spoken" id="spoken"></div>
+            </div>
+            <div class="translation">
+              <div class="translationHeader"><strong>English</strong><button id="onlineTranslate" type="button" title="Use online translation instead of the offline dictionary" disabled>Online</button></div>
+              <div aria-live="polite" class="translationText" id="translationText" lang="en"></div>
+              <div class="translationStatus" id="translationStatus" role="status">Add Korean characters to translate.</div>
+            </div>
+          </div>
+          <div class="actions phraseActions">
+            <button class="primary" id="speakWord">🔊 Read all</button>
+            <button class="primary" disabled="" id="translate" type="button">Translate</button>
+            <button id="space">Space</button>
+            <button aria-label="Delete last character" id="back" title="Delete last character">⌫</button>
+            <button id="clear">Clear</button>
+            <button id="copy">Copy</button>
+          </div>
+          <div class="translationFooter">
+            <label><input checked="" id="autoTranslate" type="checkbox"/> Auto-translate</label>
+            <a hidden="" id="translationFallback" rel="noopener noreferrer" target="_blank">Google Translate</a>
+          </div>
+        </div>
+        <div aria-label="Suggested words" class="suggestions" id="suggestions"></div>
+        <div class="syllablePanel">
+          <div class="glyph" id="glyph" lang="ko">아</div>
+          <div aria-live="polite" class="syllableDetails">
+            <div class="roman" id="roman">a</div>
+            <div class="parts" id="parts"></div>
+          </div>
+          <div class="actions syllableActions">
+            <button aria-label="Listen to syllable" class="primary" id="speak">🔊 Listen</button>
+            <button class="primary" id="add">+ Add</button>
+            <button aria-label="Reset syllable" id="reset">Reset</button>
+          </div>
+        </div>
+        <div class="note" id="note"></div>
+        <div class="feedback" id="feedback" role="status">Build a syllable, then tap + Add.</div>
+      </div>
+      <div class="options">
+        <button id="pasteOpen" type="button">Paste Korean</button>
+        <button id="searchOpen" type="button">English dictionary</button>
+        <label><input checked="" id="autoAdd" type="checkbox"/> Auto-add</label>
+        <label>Order <select id="sort"><option value="frequency">Frequency</option><option value="shape">Shape</option><option value="alphabetical">Alphabetical</option></select></label>
+        <label><input id="compound" type="checkbox"/> Combine letters</label>
+        <label>View <select id="layout"><option value="compact">Compact</option><option value="detailed">Detailed</option></select></label>
+      </div>
+      <div class="inputColumns">
+        <section>
+          <h2>1. Initial <span>(consonant)</span></h2>
+          <div class="keys" id="initial"></div>
+        </section>
+        <section>
+          <h2>2. Vowel <span>(required)</span></h2>
+          <div class="keys" id="vowel"></div>
+        </section>
+        <section>
+          <h2>3. Final <span>(optional)</span></h2>
+          <div class="keys" id="final"></div>
+        </section>
+      </div>
+      <section>
+        <div class="savedHead"><h2>★ Favourites</h2></div>
+        <div id="favourites"></div>
+      </section>
+      <section>
+        <div class="savedHead">
+          <h2>Translation history</h2>
+          <button id="clearHistory">Clear history</button>
+        </div>
+        <div id="history"></div>
+      </section>
+      <section>
+        <h2>Try a syllable</h2>
+        <div class="examples" id="examples"></div>
+      </section>
+      <section><h2>Building longer words and phrases</h2><p class="notice">Tap an initial, then a vowel and optional final. With Auto-add enabled, your current syllable appears immediately in blue in the phrase, and the next initial saves it. You can continue without pressing + Add. + Add commits manually. Tap an existing character to edit it; the phrase previews your changes, + Save replaces it, Cancel restores it, and ⌫ deletes the selected character. Space, Read all and Translate commit a pending complete syllable first. Suggestions include matches for unfinished syllables, such as an initial consonant alone or an initial and vowel without a final consonant. Enable Combine letters to build compound vowels (ㅗ + ㅏ → ㅘ), final clusters (ㄹ + ㄱ → ㄺ), or double consonants (ㄱ + ㄱ → ㄲ before choosing a vowel). Direct compound keys still work. Disable Combine letters to use ordinary replacement taps. Compact and Detailed views reserve fixed space so the keyboard stays put while typing. Spoken pronunciation is an estimate, not a complete Korean phonology engine.</p></section>
+      <section>
+        <h2>Pronunciation tips</h2>
+        <p class="notice">ㅇ is silent at the beginning and sounds like “ng” at the end. Final ㄱ, ㄷ and ㅂ are unreleased k, t and p. Initial g/d/b can sound closer to k/t/p. The vowels ㅐ (ae) and ㅔ (e) sound nearly identical for many modern speakers. Romanization is a guide, not English phonetic spelling.</p>
+        <label><input id="slow" type="checkbox"/> Slow playback</label>
+        <div class="status" id="status" role="status"></div>
+        <div class="notice" id="storageWarning" role="status" hidden></div>
+        <p class="notice">Works offline for syllable building. Audio requires a Korean text-to-speech voice in your browser or device; some voices require internet. Translation uses MyMemory and sends your assembled Korean phrase to that service over the internet. Automatic online translation waits 1.5 seconds after you edit the phrase. Offline meanings are always available. Tap Translate to record a lookup in history, or Online to bypass the offline dictionary and use MyMemory (or its cached result). Automatic previews do not enter history. Results may be inaccurate for incomplete words. Cached translations remain on this device when local storage is available.</p>
+      </section>
+      <p class="notice">Keyboard order: most frequent first, based on <a href="https://ftp.kref.altervista.org/kreffrequency.html" rel="noopener noreferrer" style="color:var(--accent)" target="_blank">a frequency analysis of 7,000 Korean words</a> (17,691 syllables). Actual frequencies vary by text; ties follow the source order.</p>
+      <dialog aria-labelledby="pasteTitle" id="pasteDialog">
+        <div class="dialogHead">
+          <h2 id="pasteTitle">Paste Korean text</h2>
+          <button aria-label="Close paste dialog" data-close="pasteDialog" type="button">✕</button>
+        </div>
+        <p class="notice">Paste or type Korean here. Hangul syllables can be tapped to edit and decompose after loading. Numbers and punctuation are preserved.</p>
+        <textarea aria-label="Korean text to paste" id="pasteText" lang="ko" placeholder="예: 무료 주차장"></textarea>
+        <div class="status" id="pasteStatus" role="status"></div>
+        <div class="actions">
+          <button class="primary" id="pasteReplace">Replace phrase</button>
+          <button id="pasteAppend">Append with space</button>
+        </div>
+      </dialog>
+      <dialog aria-labelledby="searchTitle" id="searchDialog">
+        <div class="dialogHead">
+          <h2 id="searchTitle">English dictionary</h2>
+          <button aria-label="Close dictionary" data-close="searchDialog" type="button">✕</button>
+        </div>
+        <p class="notice">Search English meanings in the built-in offline dictionary. Tap a result to load its Korean spelling.</p>
+        <input aria-label="Search English dictionary" autocomplete="off" id="englishQuery" placeholder="e.g. parking, chicken, ticket" type="search"/>
+        <div class="status" id="searchCount" role="status"></div>
+        <div class="searchResults" id="englishResults"></div>
+      </dialog>
+    </main>
+    <script>
 'use strict';
-const I=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
-const IR=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
-const V=[...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
-const VR=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
-const F=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
-const FR=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
-let i=11,v=-1,f=0,word=[],pending=false,editIndex=-1;const $=id=>document.getElementById(id);
-function syllable(){return String.fromCharCode(0xac00+(i*21+v)*28+f)}
-function roman(){return IR[i]+VR[v]+FR[f]}
-// Display order only; the Unicode composition arrays and indexes remain canonical.
-// Frequency ranking: 7,000 Korean words, 17,691 syllables. Ties follow source order.
-const frequencyOrder={initial:["ㅇ", "ㄱ", "ㅈ", "ㅅ", "ㅎ", "ㅂ", "ㄷ", "ㅁ", "ㄹ", "ㅊ", "ㄴ", "ㅍ", "ㅌ", "ㄲ", "ㅋ", "ㄸ", "ㅉ", "ㅆ", "ㅃ"],vowel:["ㅏ", "ㅣ", "ㅓ", "ㅗ", "ㅜ", "ㅐ", "ㅕ", "ㅡ", "ㅘ", "ㅔ", "ㅚ", "ㅛ", "ㅟ", "ㅑ", "ㅢ", "ㅝ", "ㅠ", "ㅖ", "ㅙ", "ㅒ", "ㅞ"],final:["", "ㄴ", "ㅇ", "ㄱ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㄷ", "ㅎ", "ㅈ", "ㅌ", "ㅍ", "ㅊ", "ㅄ", "ㄺ", "ㄲ", "ㄶ", "ㄼ", "ㄻ", "ㅀ", "ㅆ", "ㄵ", "ㅋ", "ㄳ", "ㄽ", "ㄾ", "ㄿ"]};
-const shapeOrder={initial:[...'ㄱㅋㄲㄴㄷㅌㄸㄹㅁㅂㅍㅃㅅㅆㅈㅊㅉㅇㅎ'],vowel:[...'ㅏㅑㅐㅒㅓㅕㅔㅖㅗㅛㅘㅙㅚㅜㅠㅝㅞㅟㅡㅢㅣ'],final:['',...'ㄱㅋㄲㄳㄴㄵㄶㄷㅌㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅍㅄㅅㅆㅈㅊㅇㅎ']};
-const dict=Object.fromEntries(`민박|Guesthouse / homestay
+// Standalone application: no build step or third-party runtime dependencies.
+
+// ============================================================================
+// Hangul tables and Unicode composition
+// The letter arrays must remain in Unicode order. Keyboard display order is independent.
+// ============================================================================
+const INITIAL_LETTERS = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const INITIAL_ROMANIZATION = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+const VOWEL_LETTERS = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+const VOWEL_ROMANIZATION = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+const FINAL_LETTERS = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const FINAL_ROMANIZATION = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+const frequencyOrder = { initial: ["ㅇ", "ㄱ", "ㅈ", "ㅅ", "ㅎ", "ㅂ", "ㄷ", "ㅁ", "ㄹ", "ㅊ", "ㄴ", "ㅍ", "ㅌ", "ㄲ", "ㅋ", "ㄸ", "ㅉ", "ㅆ", "ㅃ"], vowel: ["ㅏ", "ㅣ", "ㅓ", "ㅗ", "ㅜ", "ㅐ", "ㅕ", "ㅡ", "ㅘ", "ㅔ", "ㅚ", "ㅛ", "ㅟ", "ㅑ", "ㅢ", "ㅝ", "ㅠ", "ㅖ", "ㅙ", "ㅒ", "ㅞ"], final: ["", "ㄴ", "ㅇ", "ㄱ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㄷ", "ㅎ", "ㅈ", "ㅌ", "ㅍ", "ㅊ", "ㅄ", "ㄺ", "ㄲ", "ㄶ", "ㄼ", "ㄻ", "ㅀ", "ㅆ", "ㄵ", "ㅋ", "ㄳ", "ㄽ", "ㄾ", "ㄿ"] };
+const shapeOrder = { initial: [...'ㄱㅋㄲㄴㄷㅌㄸㄹㅁㅂㅍㅃㅅㅆㅈㅊㅉㅇㅎ'], vowel: [...'ㅏㅑㅐㅒㅓㅕㅔㅖㅗㅛㅘㅙㅚㅜㅠㅝㅞㅟㅡㅢㅣ'], final: ['', ...'ㄱㅋㄲㄳㄴㄵㄶㄷㅌㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅍㅄㅅㅆㅈㅊㅇㅎ'] };
+
+function decomposeSyllable(ch) {
+    const n = ch.charCodeAt(0) - 44032;
+    return n >= 0 && n < 11172 ? [Math.floor(n / 588), Math.floor(n % 588 / 28), n % 28] : null;
+}
+
+function composeFromLetters(c) {
+    return c[0] === null ? c[1] : String.fromCharCode(44032 + (INITIAL_LETTERS.indexOf(c[0]) * 21 + VOWEL_LETTERS.indexOf(c[1])) * 28 + FINAL_LETTERS.indexOf(c[2]));
+}
+const compoundInitial = {
+    'ㄱㄱ': 'ㄲ',
+    'ㄷㄷ': 'ㄸ',
+    'ㅂㅂ': 'ㅃ',
+    'ㅅㅅ': 'ㅆ',
+    'ㅈㅈ': 'ㅉ'
+};
+const compoundVowel = {
+    'ㅏㅣ': 'ㅐ',
+    'ㅑㅣ': 'ㅒ',
+    'ㅓㅣ': 'ㅔ',
+    'ㅕㅣ': 'ㅖ',
+    'ㅗㅏ': 'ㅘ',
+    'ㅗㅐ': 'ㅙ',
+    'ㅗㅣ': 'ㅚ',
+    'ㅘㅣ': 'ㅙ',
+    'ㅜㅓ': 'ㅝ',
+    'ㅜㅔ': 'ㅞ',
+    'ㅜㅣ': 'ㅟ',
+    'ㅝㅣ': 'ㅞ',
+    'ㅡㅣ': 'ㅢ'
+};
+
+// ============================================================================
+// Offline dictionary and search
+// Dictionary entries use Korean|English, one entry per line. Keep order for prediction tie-breaking.
+// ============================================================================
+const offlineDictionary = Object.fromEntries(`민박|Guesthouse / homestay
 제주|Jeju
 제주도|Jeju Island
 제주시|Jeju City
@@ -471,60 +1757,1128 @@ const dict=Object.fromEntries(`민박|Guesthouse / homestay
 회차|Turnaround / return journey
 요금정산|Fee payment
 사전정산|Prepayment
-무인정산기|Self-service payment machine`.split('\n').map(s=>s.split('|')));
-const exceptions={'국물':'궁물','한국말':'한궁말','한국어':'한구거','같이':'가치','굳이':'구지','읽어요':'일거요','읽다':'익따','읽고':'일꼬','좋아요':'조아요','좋다':'조타','놓다':'노타','많다':'만타','많이':'마니','않아':'아나','학교':'학꾜','숙제':'숙쩨','식당':'식땅','식료품':'싱뇨품','신라':'실라','설날':'설랄','감사합니다':'감사함니다','안녕하세요':'안녕하세요','꽃잎':'꼰닙','깻잎':'깬닙','나뭇잎':'나문닙','밥물':'밤물','국수':'국쑤','꽃집':'꼳찝','입구':'입꾸','출구':'출구','해수욕장':'해수욕짱','편의점':'펴늬점','육류':'융뉴','독립':'동닙','백리':'뱅니','밟다':'밥따','값이':'갑씨','넓다':'널따','외국':'외국','의사':'의사','의견':'의견','흑돼지':'흑뙈지','옷이':'오시','밭이':'바치','민박':'민박','제주':'제주'};
-const neutral={'ㄱ':'ㄱ','ㄲ':'ㄱ','ㄳ':'ㄱ','ㄴ':'ㄴ','ㄵ':'ㄴ','ㄶ':'ㄴ','ㄷ':'ㄷ','ㄹ':'ㄹ','ㄺ':'ㄱ','ㄻ':'ㅁ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㄿ':'ㅂ','ㅀ':'ㄹ','ㅁ':'ㅁ','ㅂ':'ㅂ','ㅄ':'ㅂ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅇ':'ㅇ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅋ':'ㄱ','ㅌ':'ㄷ','ㅍ':'ㅂ','ㅎ':'ㄷ','':''};
-const doubleFinal={'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']};
-function unpack(ch){const n=ch.charCodeAt(0)-44032;return n>=0&&n<11172?[Math.floor(n/588),Math.floor(n%588/28),n%28]:null}
-function spell(c){return c[0]===null?c[1]:String.fromCharCode(44032+(I.indexOf(c[0])*21+V.indexOf(c[1]))*28+F.indexOf(c[2]))}
-function soundWord(text){if(Object.hasOwn(exceptions,text))return exceptions[text];const arr=[...text].map(ch=>{const n=unpack(ch);return n?[I[n[0]],V[n[1]],F[n[2]]]:[null,ch,'']});const aspirate={'ㄱ':'ㅋ','ㄷ':'ㅌ','ㅂ':'ㅍ','ㅈ':'ㅊ'},tense={'ㄱ':'ㄲ','ㄷ':'ㄸ','ㅂ':'ㅃ','ㅅ':'ㅆ','ㅈ':'ㅉ'},nasal={'ㄱ':'ㅇ','ㄷ':'ㄴ','ㅂ':'ㅁ'};for(let j=0;j<arr.length-1;j++){const a=arr[j],b=arr[j+1];if(a[0]===null||b[0]===null||!a[2])continue;let c=a[2],d=b[0],pair=doubleFinal[c];if(d==='ㅇ'&&c!=='ㅇ'){if(c==='ㅎ'||c==='ㄶ'||c==='ㅀ'){a[2]=pair?pair[0]:'';if(a[2]){b[0]=a[2];a[2]=''}continue}let move=pair?pair[1]:c;a[2]=pair?pair[0]:'';if(b[1]==='ㅣ'&&['ㄷ','ㅌ'].includes(move))move=move==='ㄷ'?'ㅈ':'ㅊ';if(pair&&move==='ㅅ')move='ㅆ';b[0]=move;continue}if((c==='ㅎ'||c==='ㄶ'||c==='ㅀ')&&aspirate[d]){a[2]=pair?pair[0]:'';b[0]=aspirate[d];continue}if(d==='ㅎ'&&aspirate[neutral[c]]){a[2]='';b[0]=neutral[c]==='ㄷ'&&b[1]==='ㅣ'?'ㅊ':aspirate[neutral[c]];continue}a[2]=neutral[c];if(a[2]==='ㄴ'&&d==='ㄹ'){a[2]='ㄹ';continue}if(a[2]==='ㄹ'&&d==='ㄴ'){b[0]='ㄹ';continue}if(d==='ㄹ'&&['ㅁ','ㅇ','ㄱ','ㄷ','ㅂ'].includes(a[2])){b[0]='ㄴ';d='ㄴ'}if(['ㄴ','ㅁ'].includes(d)&&nasal[a[2]])a[2]=nasal[a[2]];else if(['ㄱ','ㄷ','ㅂ'].includes(a[2])&&tense[d])b[0]=tense[d];}for(const a of arr)if(a[0]!==null)a[2]=neutral[a[2]];return arr.map(spell).join('')}
-function soundPhrase(t){return t.split(/(\s+)/).map(soundWord).join('')}
-function readRoman(t){return [...t].map((ch,j)=>{let n=unpack(ch);if(!n)return ch;let r=IR[n[0]];let prev=unpack(t[j-1]||'');if(n[0]===5&&prev&&F[prev[2]]==='ㄹ')r='l';return r+VR[n[1]]+FR[n[2]]}).join('')}
-function offlineLookup(t){if(Object.hasOwn(dict,t))return dict[t];let words=t.split(/\s+/);if(words.length>1&&words.every(w=>Object.hasOwn(dict,w)))return words.map(w=>dict[w]).join(' / ');return null}
-function buildKeys(){for(const [id,letters,sounds] of [['initial',I,IR],['vowel',V,VR],['final',F,FR]]){const el=$(id);el.replaceChildren();const sort=$('sort').value;const order=sort==='frequency'?frequencyOrder[id]:sort==='shape'?shapeOrder[id]:letters;for(const letter of order){const n=letters.indexOf(letter),b=document.createElement('button'),big=document.createElement('span'),small=document.createElement('small');b.type='button';b.className='key';b.dataset.index=n;big.lang='ko';big.textContent=letter||'—';small.textContent=letter?(sounds[n]||'silent'):'none';b.append(big,small);b.setAttribute('aria-label',(letter||'No final consonant')+', '+small.textContent);b.onclick=()=>selectKey(id,n);el.append(b)}}}
-function selectKey(id,n){if(id==='initial'){if(ready()&&editIndex<0&&$('autoAdd').checked)commitPending(false,false);i=n;if(!pending&&editIndex<0){v=-1;f=0}}else if(id==='vowel'){v=n;pending=true}else{f=n;if(v>=0)pending=true}renderWord()}
-function ready(){return v>=0&&(pending||editIndex>=0)}
-function render(){const valid=v>=0;$('glyph').textContent=valid?syllable():I[i];$('roman').textContent=valid?roman():(IR[i]||'silent');$('parts').replaceChildren();[[I[i],'initialPart'],[valid?V[v]:'…','vowelPart'],[F[f],'finalPart']].filter(x=>x[0]).forEach(([t,k],n)=>{if(n)$('parts').append(' + ');const el=document.createElement('span');el.className='part '+k;el.textContent=t;$('parts').append(el)});let notes=[];if(!valid)notes.push('Choose a vowel.');else{if(i===11)notes.push('Initial ㅇ is silent.');if(f)notes.push('Final '+F[f]+' → '+FR[f]+' in isolation.');if(f===11)notes.push('ㄼ may sound like p in some words.');if(v===11)notes.push('ㅚ often sounds like we.');if(v===19)notes.push('ㅢ may sound like i or e.')} $('note').textContent=notes.join(' ');for(const [id,n] of [['initial',i],['vowel',v],['final',f]])for(const b of $(id).children)b.setAttribute('aria-pressed',String(+b.dataset.index===n));$('add').textContent=editIndex>=0?'✓ Save':'+ Add';$('add').disabled=!valid;$('speak').disabled=!valid;$('reset').textContent=editIndex>=0?'Cancel':'Reset';$('copy').disabled=!phrase().trim()&&!ready();$('translate').disabled=!phrase().trim()&&!ready();$('speakWord').disabled=!phrase().trim()&&!ready();$('space').disabled=!ready()&&(!word.length||word.at(-1)[0]===' ');}
-function phrase(){return word.map(x=>x[0]).join('')}
-function visibleRows(){return pending&&v>=0&&editIndex<0&&$('autoAdd').checked?[...word,[syllable(),roman()]]:word}
-function visiblePhrase(){return visibleRows().map(x=>x[0]).join('')}
-function rowFor(ch){const n=unpack(ch);return [ch,n?IR[n[0]]+VR[n[1]]+FR[n[2]]:'']}
-function loadPhrase(t){word=[...t].map(rowFor);resetDraft();render();renderWord();feedback('Loaded '+t)}
-function resetDraft(){i=11;v=-1;f=0;pending=false;editIndex=-1}
-function commitPending(force=false,refresh=true){if(v<0||(!force&&!ready()))return false;const ch=syllable(),row=[ch,roman()];if(editIndex>=0)word[editIndex]=row;else word.push(row);resetDraft();if(refresh){renderWord();feedback('Added / saved '+ch)}return true}
-function editSyllable(index){if(editIndex===index){resetDraft();render();renderWord();return}if(ready())commitPending();const n=unpack(word[index]?.[0]||'');if(!n)return;[i,v,f]=n;editIndex=index;pending=false;render();renderWord();feedback('Editing '+word[index][0]+' — Save to replace, Cancel to discard.')}
-function renderWord(){const w=$('word'),rows=visibleRows();w.replaceChildren();if(!rows.length)w.textContent='Your characters appear here';else rows.forEach((x,n)=>{if(x[0]===' '){const s=document.createElement('span');s.className='wordSpace';s.textContent=' ';w.append(s)}else{const b=document.createElement('button');b.className='wordChar'+(n===editIndex?' editing':'')+(n>=word.length?' draft':'');b.textContent=x[0];b.lang='ko';b.setAttribute('aria-label','Edit '+x[0]+' at position '+(n+1));b.onclick=()=>{if(n>=word.length){feedback('Current syllable — change its letters below or tap + Add.');return}editSyllable(n)};w.append(b)}});w.classList.toggle('wordPlaceholder',!rows.length);$('wordRoman').textContent=rows.reduce((s,x,n)=>s+(x[0]===' '?' / ':(n&&rows[n-1][0]!==' '?' · ':'')+x[1]),'');let text=visiblePhrase().trim(),spoken=soundPhrase(text);$('spoken').textContent=text?'Spoken (approx.): '+spoken+' · '+readRoman(spoken):'';const count=rows.filter(x=>x[0]!==' ').length;$('count').textContent=count+' syllable'+(count===1?'':'s');['back','clear','copy'].forEach(x=>$(x).disabled=!rows.length);$('fav').disabled=!text;$('fav').textContent=favorites.some(x=>x.q===text)?'★':'☆';w.scrollTop=w.scrollHeight;translationChanged();render();renderSuggestions();persist()}
-function renderSuggestions(){const el=$('suggestions');el.replaceChildren();if(editIndex>=0)return;let prefix=(phrase()+(pending&&v>=0?syllable():'')).split(/\s+/).at(-1);if(!prefix)return;let matches=Object.keys(dict).filter(k=>k.startsWith(prefix)&&k!==prefix).sort((a,b)=>a.length-b.length).slice(0,6);for(const k of matches){const b=document.createElement('button'),sm=document.createElement('small');b.textContent=k;sm.textContent=dict[k];b.append(sm);b.onclick=()=>{const base=phrase().replace(/[^\s]*$/,'');loadPhrase(base+k);feedback('Completed '+k)};el.append(b)}}
-function feedback(t){$('feedback').textContent=t}
-const sessionKey='hangul-builder-v6-session';let history=[],favorites=[];
-function persist(){try{localStorage.setItem(sessionKey,JSON.stringify({word:phrase(),i,v,f,pending,editIndex,sort:$('sort').value,autoAdd:$('autoAdd').checked,autoTranslate:$('autoTranslate').checked,slow:$('slow').checked,history,favorites}))}catch(e){}}
-function restore(){try{let s=JSON.parse(localStorage.getItem(sessionKey)||'null');if(!s)return;if(typeof s.word==='string')word=[...s.word].filter(c=>c===' '||unpack(c)).map(rowFor);if(Number.isInteger(s.i)&&s.i>=0&&s.i<I.length)i=s.i;if(Number.isInteger(s.v)&&s.v>=-1&&s.v<V.length)v=s.v;if(Number.isInteger(s.f)&&s.f>=0&&s.f<F.length)f=s.f;pending=!!s.pending&&v>=0;editIndex=Number.isInteger(s.editIndex)&&s.editIndex>=0&&s.editIndex<word.length&&unpack(word[s.editIndex][0])?s.editIndex:-1;if(['frequency','shape','alphabetical'].includes(s.sort))$('sort').value=s.sort;for(const k of ['autoAdd','autoTranslate','slow'])if(typeof s[k]==='boolean')$(k).checked=s[k];const valid=x=>x&&typeof x.q==='string'&&typeof x.t==='string';history=Array.isArray(s.history)?s.history.filter(valid).slice(0,200):[];favorites=Array.isArray(s.favorites)?s.favorites.filter(valid):[]}catch(e){}}
-function recordTranslation(q,t,source){if(!q)return;const row={q,t,source};history=[row,...history.filter(x=>x.q!==q)].slice(0,200);const fav=favorites.find(x=>x.q===q);if(fav)Object.assign(fav,row);renderSaved();persist()}
-function renderSaved(){for(const [id,items] of [['history',history],['favourites',favorites]]){const el=$(id);el.replaceChildren();if(!items.length){const p=document.createElement('div');p.className='savedEmpty';p.textContent=id==='history'?'Translations appear here.':'Tap ☆ beside a phrase to save it.';el.append(p)}for(const item of items){const row=document.createElement('div'),load=document.createElement('button'),sm=document.createElement('small'),star=document.createElement('button');row.className='savedRow';load.className='load';load.textContent=item.q;sm.textContent=item.t||'Not translated yet';load.append(sm);load.onclick=()=>loadPhrase(item.q);star.textContent=favorites.some(x=>x.q===item.q)?'★':'☆';star.setAttribute('aria-label','Toggle favourite '+item.q);star.onclick=()=>toggleFavorite(item.q,item.t);row.append(load,star);el.append(row)}}}
-function toggleFavorite(q,t){if(!q)return;if(favorites.some(x=>x.q===q))favorites=favorites.filter(x=>x.q!==q);else favorites.unshift({q,t:t||offlineLookup(q)||''});$('fav').textContent=favorites.some(x=>x.q===visiblePhrase().trim())?'★':'☆';renderSaved();persist()}
-function speak(text){if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('status').textContent='This browser does not support speech synthesis.';feedback($('status').textContent);return}let voices=speechSynthesis.getVoices();let ko=voices.find(x=>x.lang.toLowerCase().replace('_','-').startsWith('ko'));if(voices.length&&!ko){$('status').textContent='No Korean voice found. Install or enable Korean text-to-speech on your device, then reopen this page.';feedback($('status').textContent);return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(ko)u.voice=ko;u.rate=$('slow').checked?0.65:0.95;u.onstart=()=>{$('status').textContent='Playing Korean audio…'};u.onend=()=>{$('status').textContent=''};u.onerror=e=>{$('status').textContent='Audio unavailable ('+e.error+'). Check Korean text-to-speech settings.';feedback($('status').textContent)};$('status').textContent='Requesting Korean audio…';speechSynthesis.speak(u)}
-$('speak').onclick=()=>{if(v>=0)speak(syllable())};$('reset').onclick=()=>{resetDraft();render();renderWord();feedback('Syllable reset; phrase unchanged.')};
-$('add').onclick=()=>commitPending(true);
-$('space').onclick=()=>{commitPending();if(word.length&&word.at(-1)[0]!==' '){word.push([' ','']);renderWord();feedback('Space added.')}};
-$('speakWord').onclick=()=>{commitPending();if(phrase().trim())speak(phrase().trim())};$('back').onclick=()=>{if(pending&&editIndex<0&&v>=0){resetDraft();renderWord();feedback('Removed current syllable.');return}resetDraft();const removed=word.pop();renderWord();feedback(removed?'Removed '+(removed[0]===' '?'space':removed[0])+'.':'')};$('clear').onclick=()=>{word=[];resetDraft();renderWord();feedback('Phrase cleared.')};
-$('copy').onclick=async()=>{commitPending();try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(phrase())}else{const t=document.createElement('textarea');t.value=phrase();document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy unavailable')}feedback('Copied your phrase.')}catch(e){feedback('Copy unavailable. Select Korean text and copy manually.')}};
-$('sort').onchange=()=>{buildKeys();render();persist()};$('autoAdd').onchange=renderWord;$('slow').onchange=persist;$('fav').onclick=()=>toggleFavorite(visiblePhrase().trim(),$('translationText').textContent);$('clearHistory').onclick=()=>{history=[];renderSaved();persist()};
-for(const ch of ['민','박','얀','제','주','한','글','닭','밥','꽃']){let b=document.createElement('button');b.textContent=ch;b.lang='ko';b.onclick=()=>{if(ready()&&editIndex<0&&$('autoAdd').checked)commitPending();[i,v,f]=unpack(ch);pending=true;renderWord()};$('examples').append(b)}
-// Translation: latest-request-wins; cache successful results, never errors.
-const translationCache=new Map();
-const cacheKey='hangul-builder-v3-translations';
-try{const stored=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(Array.isArray(stored))for(const pair of stored.slice(-200)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&typeof pair[1]==='string')translationCache.set(pair[0],pair[1])}}catch(e){}
-let translationTimer=null,translationController=null,translationVersion=0,lastTranslationQuery=null;
-function saveTranslation(query,result){translationCache.delete(query);translationCache.set(query,result);while(translationCache.size>200)translationCache.delete(translationCache.keys().next().value);try{localStorage.setItem(cacheKey,JSON.stringify([...translationCache]))}catch(e){}}
-// Decode HTML entities from API and cache exactly once, while displaying plain text.
-function decode(raw){const decoder=document.createElement('textarea');const decoded=raw.replace(/&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]+);/gi,entity=>{decoder.innerHTML=entity;return decoder.value});return decoded}
-function showTranslation(raw,source='MyMemory'){const decoded=decode(raw);$('translationText').textContent=decoded;recordTranslation(visiblePhrase().trim(),decoded,source)}
-function translationStatus(text){$('translationStatus').textContent=text}
-function cancelTranslation(){clearTimeout(translationTimer);translationTimer=null;translationVersion++;if(translationController){translationController.abort();translationController=null}}
-function translationChanged(){const query=visiblePhrase().trim();$('translate').disabled=!query;$('translationFallback').hidden=!query;if(query)$('translationFallback').href='https://translate.google.com/?sl=ko&tl=en&text='+encodeURIComponent(query)+'&op=translate';if(query===lastTranslationQuery)return;lastTranslationQuery=query;cancelTranslation();$('translationText').textContent='';if(!query){translationStatus('Add Korean characters to translate.');return}if(offlineLookup(query)){showTranslation(offlineLookup(query),'Offline dictionary');translationStatus('Offline dictionary');return}if(translationCache.has(query)){showTranslation(translationCache.get(query));translationStatus('Cached translation · MyMemory');return}if($('autoTranslate').checked){translationStatus('Waiting for you to finish typing…');translationTimer=setTimeout(()=>translatePhrase(),1500)}else translationStatus('Tap Translate to look up this phrase.')}
-async function translatePhrase(){const query=visiblePhrase().trim();if(!query)return;cancelTranslation();const version=translationVersion;if(offlineLookup(query)){showTranslation(offlineLookup(query),'Offline dictionary');translationStatus('Offline dictionary');return}if(translationCache.has(query)){showTranslation(translationCache.get(query));translationStatus('Cached translation · MyMemory');return}if(new TextEncoder().encode(query).length>500){translationStatus('Phrase too long for MyMemory (500 UTF-8 bytes per request). Try a shorter phrase or open Google Translate.');return}const controller=new AbortController();translationController=controller;const timeout=setTimeout(()=>controller.abort(),12000);$('translationText').textContent='';translationStatus('Translating…');try{const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(query)+'&langpair=ko%7Cen';const response=await fetch(url,{signal:controller.signal,credentials:'omit'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(Number(data.responseStatus)!==200)throw Error(data.responseDetails||'Translation service unavailable');const result=data.responseData?.translatedText;if(typeof result!=='string'||!result.trim())throw Error('No translation returned');if(version!==translationVersion||query!==visiblePhrase().trim())return;saveTranslation(query,result);showTranslation(result);translationStatus('Machine translation · MyMemory');}catch(e){if(version!==translationVersion)return;translationStatus(e.name==='AbortError'?'Translation timed out. Tap Translate to retry.':'Translation unavailable. Check your connection or daily API limit, then retry or open Google Translate.')}finally{clearTimeout(timeout);if(translationController===controller)translationController=null}}
-$('translate').onclick=()=>{commitPending();translatePhrase()};
-$('autoTranslate').onchange=()=>{persist();cancelTranslation();lastTranslationQuery=null;translationChanged()};
+무인정산기|Self-service payment machine`.split('\n').map(s => s.split('|')));
+const dictionaryEntries = Object.entries(offlineDictionary);
 
-restore();buildKeys();if('speechSynthesis' in window)speechSynthesis.getVoices();render();renderWord();renderSaved();
-</script></body></html>
+function offlineLookup(t) {
+    if (Object.hasOwn(offlineDictionary, t))
+        return offlineDictionary[t];
+    let words = t.split(/\s+/);
+    if (words.length > 1 && words.every(w => Object.hasOwn(offlineDictionary, w)))
+        return words.map(w => offlineDictionary[w]).join(' / ');
+    return null;
+}
+
+function predictionMatches(committed, initial, vowel, final, active) {
+    return dictionaryEntries.flatMap(([k, meaning], order) => {
+        if (!k.startsWith(committed))
+            return [];
+        if (!active)
+            return committed && k !== committed ? [{
+                    k,
+                    meaning,
+                    rank: 0,
+                    order
+                }] : [];
+        const n = decomposeSyllable(k[committed.length] || '');
+        if (!n || n[0] !== initial)
+            return [];
+        if (vowel >= 0 && n[1] !== vowel)
+            return [];
+        if (final && n[2] !== final)
+            return [];
+        const exact = vowel >= 0 && n[2] === final;
+        if (exact && k.length === committed.length + 1)
+            return [];
+        // Already visible; no completion needed.
+        return [{
+                k,
+                meaning,
+                rank: exact ? 0 : 1,
+                order
+            }];
+    }).sort((a, b) => a.rank - b.rank || a.k.length - b.k.length || a.order - b.order).slice(0, 8);
+}
+
+function searchEnglish(q) {
+    q = q.trim().toLowerCase();
+    if (!q)
+        return [];
+    const tokens = q.split(/\s+/);
+    return dictionaryEntries.flatMap(([k, meaning], order) => {
+        const m = meaning.toLowerCase();
+        if (!tokens.every(t => m.includes(t)))
+            return [];
+        const terms = m.split(/\s*[/;,()]\s*/).filter(Boolean);
+        const rank = m === q || terms.includes(q) ? 0 : m.startsWith(q) ? 1 : m.includes(q) ? 2 : 3;
+        return [{
+                k,
+                meaning,
+                rank,
+                order
+            }];
+    }).sort((a, b) => a.rank - b.rank || a.meaning.length - b.meaning.length || a.order - b.order);
+}
+
+// ============================================================================
+// Pronunciation engine
+// Approximate phonology, not a complete Korean pronunciation model.
+// ============================================================================
+const exceptions = {
+    '국물': '궁물',
+    '한국말': '한궁말',
+    '한국어': '한구거',
+    '같이': '가치',
+    '굳이': '구지',
+    '읽어요': '일거요',
+    '읽다': '익따',
+    '읽고': '일꼬',
+    '좋아요': '조아요',
+    '좋다': '조타',
+    '놓다': '노타',
+    '많다': '만타',
+    '많이': '마니',
+    '않아': '아나',
+    '학교': '학꾜',
+    '숙제': '숙쩨',
+    '식당': '식땅',
+    '식료품': '싱뇨품',
+    '신라': '실라',
+    '설날': '설랄',
+    '감사합니다': '감사함니다',
+    '안녕하세요': '안녕하세요',
+    '꽃잎': '꼰닙',
+    '깻잎': '깬닙',
+    '나뭇잎': '나문닙',
+    '밥물': '밤물',
+    '국수': '국쑤',
+    '꽃집': '꼳찝',
+    '입구': '입꾸',
+    '출구': '출구',
+    '해수욕장': '해수욕짱',
+    '편의점': '펴늬점',
+    '육류': '융뉴',
+    '독립': '동닙',
+    '백리': '뱅니',
+    '밟다': '밥따',
+    '밟히다': '발피다',
+    '밟히고': '발피고',
+    '값이': '갑씨',
+    '넓다': '널따',
+    '외국': '외국',
+    '의사': '의사',
+    '의견': '의견',
+    '흑돼지': '흑뙈지',
+    '옷이': '오시',
+    '밭이': '바치',
+    '민박': '민박',
+    '제주': '제주'
+};
+const neutral = {
+    'ㄱ': 'ㄱ',
+    'ㄲ': 'ㄱ',
+    'ㄳ': 'ㄱ',
+    'ㄴ': 'ㄴ',
+    'ㄵ': 'ㄴ',
+    'ㄶ': 'ㄴ',
+    'ㄷ': 'ㄷ',
+    'ㄹ': 'ㄹ',
+    'ㄺ': 'ㄱ',
+    'ㄻ': 'ㅁ',
+    'ㄼ': 'ㄹ',
+    'ㄽ': 'ㄹ',
+    'ㄾ': 'ㄹ',
+    'ㄿ': 'ㅂ',
+    'ㅀ': 'ㄹ',
+    'ㅁ': 'ㅁ',
+    'ㅂ': 'ㅂ',
+    'ㅄ': 'ㅂ',
+    'ㅅ': 'ㄷ',
+    'ㅆ': 'ㄷ',
+    'ㅇ': 'ㅇ',
+    'ㅈ': 'ㄷ',
+    'ㅊ': 'ㄷ',
+    'ㅋ': 'ㄱ',
+    'ㅌ': 'ㄷ',
+    'ㅍ': 'ㅂ',
+    'ㅎ': 'ㄷ',
+    '': ''
+};
+const doubleFinal = {
+    'ㄳ': ['ㄱ', 'ㅅ'],
+    'ㄵ': ['ㄴ', 'ㅈ'],
+    'ㄶ': ['ㄴ', 'ㅎ'],
+    'ㄺ': ['ㄹ', 'ㄱ'],
+    'ㄻ': ['ㄹ', 'ㅁ'],
+    'ㄼ': ['ㄹ', 'ㅂ'],
+    'ㄽ': ['ㄹ', 'ㅅ'],
+    'ㄾ': ['ㄹ', 'ㅌ'],
+    'ㄿ': ['ㄹ', 'ㅍ'],
+    'ㅀ': ['ㄹ', 'ㅎ'],
+    'ㅄ': ['ㅂ', 'ㅅ']
+};
+const compoundFinal = { ...Object.fromEntries(Object.entries(doubleFinal).map(([k, p]) => [p.join(''), k])), 'ㄱㄱ': 'ㄲ', 'ㅅㅅ': 'ㅆ' };
+
+function applyWordPronunciation(text) {
+    if (Object.hasOwn(exceptions, text))
+        return exceptions[text];
+    const characters = [...text];
+    const arr = characters.map(ch => {
+        const n = decomposeSyllable(ch);
+        return n ? [INITIAL_LETTERS[n[0]], VOWEL_LETTERS[n[1]], FINAL_LETTERS[n[2]]] : [null, ch, ''];
+    });
+    const aspirate = {
+        'ㄱ': 'ㅋ',
+        'ㄷ': 'ㅌ',
+        'ㅂ': 'ㅍ',
+        'ㅈ': 'ㅊ'
+    }, tense = {
+        'ㄱ': 'ㄲ',
+        'ㄷ': 'ㄸ',
+        'ㅂ': 'ㅃ',
+        'ㅅ': 'ㅆ',
+        'ㅈ': 'ㅉ'
+    }, nasal = { 'ㄱ': 'ㅇ', 'ㄷ': 'ㄴ', 'ㅂ': 'ㅁ' };
+    for (let j = 0; j < arr.length - 1; j++) {
+        const a = arr[j], b = arr[j + 1];
+        if (a[0] === null || b[0] === null || !a[2])
+            continue;
+        let c = a[2], d = b[0], pair = doubleFinal[c];
+        if (d === 'ㅇ' && c !== 'ㅇ') {
+            if (c === 'ㅎ' || c === 'ㄶ' || c === 'ㅀ') {
+                a[2] = pair ? pair[0] : '';
+                if (a[2]) {
+                    b[0] = a[2];
+                    a[2] = '';
+                }
+                continue;
+            }
+            let move = pair ? pair[1] : c;
+            a[2] = pair ? pair[0] : '';
+            if (b[1] === 'ㅣ' && ['ㄷ', 'ㅌ'].includes(move))
+                move = move === 'ㄷ' ? 'ㅈ' : 'ㅊ';
+            if (pair && move === 'ㅅ')
+                move = 'ㅆ';
+            b[0] = move;
+            continue;
+        }
+        if ((c === 'ㅎ' || c === 'ㄶ' || c === 'ㅀ') && aspirate[d]) {
+            a[2] = pair ? pair[0] : '';
+            b[0] = aspirate[d];
+            continue;
+        }
+        if (d === 'ㅎ' && aspirate[neutral[c]]) {
+            a[2] = '';
+            b[0] = neutral[c] === 'ㄷ' && b[1] === 'ㅣ' ? 'ㅊ' : aspirate[neutral[c]];
+            continue;
+        }
+        a[2] = c === 'ㄼ' && characters[j] === '밟' ? 'ㅂ' : neutral[c];
+        if (a[2] === 'ㄴ' && d === 'ㄹ') {
+            a[2] = 'ㄹ';
+            continue;
+        }
+        if (a[2] === 'ㄹ' && d === 'ㄴ') {
+            b[0] = 'ㄹ';
+            continue;
+        }
+        if (d === 'ㄹ' && ['ㅁ', 'ㅇ', 'ㄱ', 'ㄷ', 'ㅂ'].includes(a[2])) {
+            b[0] = 'ㄴ';
+            d = 'ㄴ';
+        }
+        if (['ㄴ', 'ㅁ'].includes(d) && nasal[a[2]])
+            a[2] = nasal[a[2]];
+        else if (['ㄱ', 'ㄷ', 'ㅂ'].includes(a[2]) && tense[d])
+            b[0] = tense[d];
+    }
+    for (const [index, a] of arr.entries())
+        if (a[0] !== null)
+            a[2] = a[2] === 'ㄼ' && characters[index] === '밟' ? 'ㅂ' : neutral[a[2]];
+    return arr.map(composeFromLetters).join('');
+}
+
+function applyPhrasePronunciation(t) {
+    return t.split(/(\s+)/).map(applyWordPronunciation).join('');
+}
+
+function romanizeText(t) {
+    return [...t].map((ch, j, chars) => {
+        let n = decomposeSyllable(ch);
+        if (!n)
+            return ch;
+        let r = INITIAL_ROMANIZATION[n[0]];
+        let prev = decomposeSyllable(chars[j - 1] || '');
+        if (n[0] === 5 && prev && FINAL_LETTERS[prev[2]] === 'ㄹ')
+            r = 'l';
+        return r + VOWEL_ROMANIZATION[n[1]] + FINAL_ROMANIZATION[n[2]];
+    }).join('');
+}
+
+// ============================================================================
+// Editor state and operations
+// A draft is separate from committedRows. editIndex is -1 when not editing; vowelIndex -1 means no vowel. Each committed row is [character, romanization].
+
+// ============================================================================
+let initialIndex = 11, vowelIndex = -1, finalIndex = 0, committedRows = [], draftPending = false, editIndex = -1, initialChosen = false;
+const $ = id => document.getElementById(id);
+
+function composeDraft() {
+    return String.fromCharCode(0xac00 + (initialIndex * 21 + vowelIndex) * 28 + finalIndex);
+}
+
+function romanizeDraft() {
+    return INITIAL_ROMANIZATION[initialIndex] + VOWEL_ROMANIZATION[vowelIndex] + FINAL_ROMANIZATION[finalIndex];
+}
+
+function hasCompleteDraft() {
+    return vowelIndex >= 0 && (draftPending || editIndex >= 0);
+}
+
+function committedPhrase() {
+    return committedRows.map(x => x[0]).join('');
+}
+
+function visibleRows() {
+    if (editIndex >= 0 && vowelIndex >= 0) {
+        const rows = committedRows.slice();
+        rows[editIndex] = [composeDraft(), romanizeDraft()];
+        return rows;
+    }
+    return draftPending && vowelIndex >= 0 && $('autoAdd').checked
+        ? [...committedRows, [composeDraft(), romanizeDraft()]] : committedRows;
+}
+
+function visiblePhrase() {
+    return visibleRows().map(x => x[0]).join('');
+}
+
+function rowFor(ch) {
+    const n = decomposeSyllable(ch);
+    return [ch, n ? INITIAL_ROMANIZATION[n[0]] + VOWEL_ROMANIZATION[n[1]] + FINAL_ROMANIZATION[n[2]] : ''];
+}
+
+function loadPhrase(t) {
+    committedRows = [...t].map(rowFor);
+    resetDraft();
+    renderDraft();
+    refreshEditor();
+    setFeedback('Loaded ' + t);
+}
+
+function resetDraft() {
+    initialIndex = 11;
+    vowelIndex = -1;
+    finalIndex = 0;
+    draftPending = false;
+    editIndex = -1;
+    initialChosen = false;
+}
+
+function commitPending(force = false, refresh = true) {
+    if (vowelIndex < 0 || (!force && !hasCompleteDraft()))
+        return false;
+    const ch = composeDraft(), row = [ch, romanizeDraft()];
+    if (editIndex >= 0)
+        committedRows[editIndex] = row;
+    else
+        committedRows.push(row);
+    resetDraft();
+    if (refresh) {
+        refreshEditor();
+        setFeedback('Added / saved ' + ch);
+    }
+    return true;
+}
+
+function editSyllable(index) {
+    if (editIndex === index) {
+        resetDraft();
+        renderDraft();
+        refreshEditor();
+        return;
+    }
+    if (hasCompleteDraft())
+        commitPending();
+    const n = decomposeSyllable(committedRows[index]?.[0] || '');
+    if (!n)
+        return;
+    [initialIndex, vowelIndex, finalIndex] = n;
+    editIndex = index;
+    draftPending = false;
+    initialChosen = true;
+    renderDraft();
+    refreshEditor();
+    setFeedback('Editing ' + committedRows[index][0] + ' — Save to replace, Cancel to discard.');
+}
+
+function selectKey(id, n) {
+    const combine = $('compound').checked;
+    if (id === 'initial') {
+        if (hasCompleteDraft() && editIndex < 0 && $('autoAdd').checked)
+            commitPending(false, false);
+        const joined = combine && initialChosen && vowelIndex < 0 ? compoundInitial[INITIAL_LETTERS[initialIndex] + INITIAL_LETTERS[n]] : null;
+        initialIndex = joined ? INITIAL_LETTERS.indexOf(joined) : n;
+        initialChosen = true;
+        if (!draftPending && editIndex < 0) {
+            vowelIndex = -1;
+            finalIndex = 0;
+        }
+    }
+    else if (id === 'vowel') {
+        const joined = combine && vowelIndex >= 0 ? compoundVowel[VOWEL_LETTERS[vowelIndex] + VOWEL_LETTERS[n]] : null;
+        vowelIndex = joined ? VOWEL_LETTERS.indexOf(joined) : n;
+        draftPending = true;
+    }
+    else {
+        const joined = combine && finalIndex && n ? compoundFinal[FINAL_LETTERS[finalIndex] + FINAL_LETTERS[n]] : null;
+        finalIndex = joined ? FINAL_LETTERS.indexOf(joined) : n;
+        if (vowelIndex >= 0)
+            draftPending = true;
+    }
+    refreshEditor();
+}
+
+// ============================================================================
+// Editor view and keyboard
+// refreshEditor coordinates derived UI, translation, suggestions and persistence. Layout slots remain fixed while typing.
+
+// ============================================================================
+
+function buildKeys() {
+    for (const [id, letters, sounds] of [['initial', INITIAL_LETTERS, INITIAL_ROMANIZATION], ['vowel', VOWEL_LETTERS, VOWEL_ROMANIZATION], ['final', FINAL_LETTERS, FINAL_ROMANIZATION]]) {
+        const el = $(id);
+        el.replaceChildren();
+        const sort = $('sort').value;
+        const order = sort === 'frequency' ? frequencyOrder[id] : sort === 'shape' ? shapeOrder[id] : letters;
+        for (const letter of order) {
+            const n = letters.indexOf(letter), b = document.createElement('button'), big = document.createElement('span'), small = document.createElement('small');
+            b.type = 'button';
+            b.className = 'key';
+            b.dataset.index = n;
+            big.lang = 'ko';
+            big.textContent = letter || '—';
+            small.textContent = letter ? (sounds[n] || 'silent') : 'none';
+            b.append(big, small);
+            b.setAttribute('aria-label', (letter || 'No final consonant') + ', ' + small.textContent);
+            b.onclick = () => selectKey(id, n);
+            el.append(b);
+        }
+    }
+}
+
+function renderDraft() {
+    const valid = vowelIndex >= 0;
+    $('glyph').textContent = valid ? composeDraft() : INITIAL_LETTERS[initialIndex];
+    $('roman').textContent = valid ? romanizeDraft() : (INITIAL_ROMANIZATION[initialIndex] || 'silent');
+    $('parts').replaceChildren();
+    [[INITIAL_LETTERS[initialIndex], 'initialPart'], [valid ? VOWEL_LETTERS[vowelIndex] : '…', 'vowelPart'], [FINAL_LETTERS[finalIndex], 'finalPart']].filter(x => x[0]).forEach(([t, k], n) => {
+        if (n)
+            $('parts').append(' + ');
+        const el = document.createElement('span');
+        el.className = 'part ' + k;
+        el.textContent = t;
+        $('parts').append(el);
+    });
+    let notes = [];
+    if (!valid)
+        notes.push('Choose a vowel.');
+    else {
+        if (initialIndex === 11)
+            notes.push('Initial ㅇ is silent.');
+        if (finalIndex)
+            notes.push('Final ' + FINAL_LETTERS[finalIndex] + ' → ' + FINAL_ROMANIZATION[finalIndex] + ' in isolation.');
+        if (finalIndex === 11)
+            notes.push('ㄼ may sound like p in some words.');
+        if (vowelIndex === 11)
+            notes.push('ㅚ often sounds like we.');
+        if (vowelIndex === 19)
+            notes.push('ㅢ may sound like i or e.');
+    }
+    $('note').textContent = notes.join(' ');
+    for (const [id, n] of [['initial', initialIndex], ['vowel', vowelIndex], ['final', finalIndex]])
+        for (const b of $(id).children)
+            b.setAttribute('aria-pressed', String(+b.dataset.index === n));
+    $('add').textContent = editIndex >= 0 ? '✓ Save' : '+ Add';
+    $('add').disabled = !valid;
+    $('speak').disabled = !valid;
+    $('reset').textContent = editIndex >= 0 ? 'Cancel' : 'Reset';
+    $('copy').disabled = !committedPhrase().trim() && !hasCompleteDraft();
+    $('translate').disabled = !committedPhrase().trim() && !hasCompleteDraft();
+    $('speakWord').disabled = !committedPhrase().trim() && !hasCompleteDraft();
+    $('onlineTranslate').disabled = $('translate').disabled;
+    $('space').disabled = !hasCompleteDraft() && (!committedRows.length || committedRows.at(-1)[0] === ' ');
+}
+
+// Reuse unchanged phrase nodes; a vowel/final tap usually changes just one node.
+let renderedPhraseSignature = null;
+function renderPhraseRows(rows) {
+    const w = $('word');
+    const signature = JSON.stringify([rows, editIndex, committedRows.length]);
+    if (signature === renderedPhraseSignature) return;
+    renderedPhraseSignature = signature;
+    if (!rows.length) {
+        w.textContent = 'Your characters appear here';
+        w.classList.add('wordPlaceholder');
+        return;
+    }
+    if (w.classList.contains('wordPlaceholder')) w.replaceChildren();
+    w.classList.remove('wordPlaceholder');
+    rows.forEach(([ch], n) => {
+        const kind = ch === ' ' ? 'wordSpace' : !decomposeSyllable(ch) ? 'wordLiteral' : 'wordChar';
+        const className = kind + (kind === 'wordChar' && n === editIndex ? ' editing' : '')
+            + (kind === 'wordChar' && n >= committedRows.length ? ' draft' : '');
+        let node = w.children[n];
+        if (!node || !node.classList.contains(kind)) {
+            const next = document.createElement(kind === 'wordChar' ? 'button' : 'span');
+            if (kind === 'wordChar') {
+                next.type = 'button';
+                next.lang = 'ko';
+                next.onclick = () => {
+                    if (n >= committedRows.length) {
+                        setFeedback('Current syllable — change its letters below or tap + Add.');
+                        return;
+                    }
+                    editSyllable(n);
+                };
+            }
+            if (node) node.replaceWith(next); else w.append(next);
+            node = next;
+        }
+        if (node.className !== className) node.className = className;
+        if (node.textContent !== ch) node.textContent = ch;
+        if (kind === 'wordChar') node.setAttribute('aria-label', 'Edit ' + ch + ' at position ' + (n + 1));
+    });
+    while (w.children.length > rows.length) w.lastElementChild.remove();
+    if (editIndex < 0) w.scrollTop = w.scrollHeight;
+}
+
+function refreshEditor() {
+    const rows = visibleRows();
+    renderPhraseRows(rows);
+    $('wordRoman').textContent = rows.reduce((s, x, n) => s + (x[0] === ' ' ? ' / ' : (n && rows[n - 1][0] !== ' ' ? ' · ' : '') + x[1]), '');
+    const text = visiblePhrase().trim(), spoken = applyPhrasePronunciation(text);
+    $('spoken').textContent = text ? 'Spoken (approx.): ' + spoken + ' · ' + romanizeText(spoken) : '';
+    const count = rows.filter(x => decomposeSyllable(x[0])).length;
+    $('count').textContent = count + ' syllable' + (count === 1 ? '' : 's');
+    const hasDraft = initialChosen || vowelIndex >= 0 || finalIndex !== 0;
+    $('back').disabled = $('clear').disabled = !rows.length && !hasDraft;
+    $('fav').disabled = !text;
+    $('fav').textContent = favorites.some(x => x.q === text) ? '★' : '☆';
+    translationChanged();
+    renderDraft();
+    renderSuggestions();
+    saveSession();
+}
+
+let renderedSuggestionSignature = null;
+function renderSuggestions() {
+    const signature = JSON.stringify([committedPhrase(), initialIndex, vowelIndex, finalIndex, initialChosen, editIndex]);
+    if (signature === renderedSuggestionSignature) return;
+    renderedSuggestionSignature = signature;
+    const el = $('suggestions');
+    el.replaceChildren();
+    const hint = t => {
+        const h = document.createElement('span');
+        h.className = 'suggestionHint';
+        h.textContent = t;
+        el.append(h);
+    };
+    if (editIndex >= 0) {
+        hint('Save or cancel to resume suggestions');
+        return;
+    }
+    const text = committedPhrase(), prefix = text.split(/\s+/).at(-1), base = text.slice(0, text.length - prefix.length);
+    const active = initialChosen || vowelIndex >= 0;
+    const matches = predictionMatches(prefix, initialIndex, vowelIndex, finalIndex, active);
+    if (!matches.length) {
+        hint(active || prefix ? 'No more offline suggestions' : 'Select an initial to see suggestions');
+        return;
+    }
+    for (const { k, meaning } of matches) {
+        const b = document.createElement('button'), sm = document.createElement('small');
+        b.textContent = k;
+        sm.textContent = meaning;
+        b.title = k + ' — ' + meaning;
+        b.setAttribute('aria-label', k + ', ' + meaning);
+        b.append(sm);
+        b.onclick = () => {
+            loadPhrase(base + k);
+            setFeedback('Completed ' + k);
+        };
+        el.append(b);
+    }
+}
+
+function setFeedback(t) {
+    $('feedback').textContent = t + (storageFailures.size ? ' • Storage unavailable' : '');
+}
+
+function applyLayout() {
+    $('resultPanel').dataset.layout = $('layout').value;
+}
+
+// ============================================================================
+// Session storage, history and favourites
+// Storage key and serialized field names are intentionally unchanged for v6.x compatibility.
+// ============================================================================
+const sessionKey = 'hangul-builder-v6-session';
+let history = [], favorites = [];
+let sessionSaveTimer = null, lastSavedSession = null;
+const storageFailures = new Set();
+
+function reportStorageFailure(kind, failed) {
+    if (failed) storageFailures.add(kind); else storageFailures.delete(kind);
+    const warning = $('storageWarning');
+    warning.hidden = !storageFailures.size;
+    if (storageFailures.size && !$('feedback').textContent.includes('Storage unavailable'))
+        $('feedback').textContent += ' • Storage unavailable';
+    if (!storageFailures.size)
+        $('feedback').textContent = $('feedback').textContent.replace(' • Storage unavailable', '');
+    warning.textContent = storageFailures.size ? 'Device storage unavailable (' + [...storageFailures].join(', ') + '). Changes may be lost when you close or reload this page.' : '';
+}
+
+function saveSession() {
+    clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = setTimeout(flushSession, 250);
+}
+
+function flushSession() {
+    clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = null;
+    try {
+        const snapshot = JSON.stringify({
+            word: committedPhrase(),
+            i: initialIndex,
+            v: vowelIndex,
+            f: finalIndex,
+            pending: draftPending,
+            editIndex,
+            initialChosen,
+            layout: $('layout').value,
+            compound: $('compound').checked,
+            sort: $('sort').value,
+            autoAdd: $('autoAdd').checked,
+            autoTranslate: $('autoTranslate').checked,
+            slow: $('slow').checked,
+            history,
+            favorites
+        });
+        if (snapshot !== lastSavedSession) {
+            localStorage.setItem(sessionKey, snapshot);
+            lastSavedSession = snapshot;
+        }
+        reportStorageFailure('session', false);
+    }
+    catch (e) {
+        reportStorageFailure('session', true);
+    }
+}
+
+function restoreSession() {
+    try {
+        let s = JSON.parse(localStorage.getItem(sessionKey) || 'null');
+        if (!s)
+            return;
+        if (typeof s.word === 'string')
+            committedRows = [...s.word.normalize('NFC')].map(rowFor);
+        if (Number.isInteger(s.i) && s.i >= 0 && s.i < INITIAL_LETTERS.length)
+            initialIndex = s.i;
+        if (Number.isInteger(s.v) && s.v >= -1 && s.v < VOWEL_LETTERS.length)
+            vowelIndex = s.v;
+        if (Number.isInteger(s.f) && s.f >= 0 && s.f < FINAL_LETTERS.length)
+            finalIndex = s.f;
+        draftPending = !!s.pending && vowelIndex >= 0;
+        initialChosen = typeof s.initialChosen === 'boolean' ? s.initialChosen : (initialIndex !== 11 || vowelIndex >= 0);
+        if (['compact', 'detailed'].includes(s.layout))
+            $('layout').value = s.layout;
+        if (typeof s.compound === 'boolean')
+            $('compound').checked = s.compound;
+        editIndex = Number.isInteger(s.editIndex) && s.editIndex >= 0 && s.editIndex < committedRows.length && decomposeSyllable(committedRows[s.editIndex][0]) ? s.editIndex : -1;
+        if (['frequency', 'shape', 'alphabetical'].includes(s.sort))
+            $('sort').value = s.sort;
+        for (const k of ['autoAdd', 'autoTranslate', 'slow'])
+            if (typeof s[k] === 'boolean')
+                $(k).checked = s[k];
+        const valid = x => x && typeof x.q === 'string' && typeof x.t === 'string';
+        history = Array.isArray(s.history) ? s.history.filter(valid).slice(0, 200) : [];
+        favorites = Array.isArray(s.favorites) ? s.favorites.filter(valid) : [];
+    }
+    catch (e) {
+        reportStorageFailure('session', true);
+    }
+}
+
+function recordTranslation(q, t, source) {
+    if (!q)
+        return;
+    const row = { q, t, source };
+    history = [row, ...history.filter(x => x.q !== q)].slice(0, 200);
+    const fav = favorites.find(x => x.q === q);
+    if (fav)
+        Object.assign(fav, row);
+    renderSaved();
+    flushSession();
+}
+
+function renderSaved() {
+    for (const [id, items] of [['history', history], ['favourites', favorites]]) {
+        const el = $(id);
+        el.replaceChildren();
+        if (!items.length) {
+            const p = document.createElement('div');
+            p.className = 'savedEmpty';
+            p.textContent = id === 'history' ? 'Translations appear here.' : 'Tap ☆ beside a phrase to save it.';
+            el.append(p);
+        }
+        for (const item of items) {
+            const row = document.createElement('div'), load = document.createElement('button'), sm = document.createElement('small'), star = document.createElement('button');
+            row.className = 'savedRow';
+            load.className = 'load';
+            load.textContent = item.q;
+            sm.textContent = item.t || 'Not translated yet';
+            load.append(sm);
+            load.onclick = () => loadPhrase(item.q);
+            star.textContent = favorites.some(x => x.q === item.q) ? '★' : '☆';
+            star.setAttribute('aria-label', 'Toggle favourite ' + item.q);
+            star.onclick = () => toggleFavorite(item.q, item.t);
+            row.append(load, star);
+            el.append(row);
+        }
+    }
+}
+
+function toggleFavorite(q, t) {
+    if (!q)
+        return;
+    if (favorites.some(x => x.q === q))
+        favorites = favorites.filter(x => x.q !== q);
+    else
+        favorites.unshift({ q, t: t || offlineLookup(q) || '' });
+    $('fav').textContent = favorites.some(x => x.q === visiblePhrase().trim()) ? '★' : '☆';
+    renderSaved();
+    flushSession();
+}
+
+// ============================================================================
+// Speech playback
+// Uses the browser Korean TTS voice; availability varies by device.
+
+// ============================================================================
+
+function speak(text) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        $('status').textContent = 'This browser does not support speech synthesis.';
+        setFeedback($('status').textContent);
+        return;
+    }
+    let voices = speechSynthesis.getVoices();
+    let ko = voices.find(x => x.lang.toLowerCase().replace('_', '-').startsWith('ko'));
+    if (voices.length && !ko) {
+        $('status').textContent = 'No Korean voice found. Install or enable Korean text-to-speech on your device, then reopen this page.';
+        setFeedback($('status').textContent);
+        return;
+    }
+    speechSynthesis.cancel();
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    if (ko)
+        u.voice = ko;
+    u.rate = $('slow').checked ? 0.65 : 0.95;
+    u.onstart = () => {
+        $('status').textContent = 'Playing Korean audio…';
+    };
+    u.onend = () => {
+        $('status').textContent = '';
+    };
+    u.onerror = e => {
+        $('status').textContent = 'Audio unavailable (' + e.error + '). Check Korean text-to-speech settings.';
+        setFeedback($('status').textContent);
+    };
+    $('status').textContent = 'Requesting Korean audio…';
+    speechSynthesis.speak(u);
+}
+
+// ============================================================================
+// Translation service and cache
+// Offline lookup first, then cache, then MyMemory. Request versions prevent stale asynchronous responses from updating the view.
+// ============================================================================
+const translationCache = new Map();
+const cacheKey = 'hangul-builder-v3-translations';
+let translationTimer = null, translationController = null, translationVersion = 0, lastTranslationQuery = null;
+
+function saveTranslation(query, result) {
+    translationCache.delete(query);
+    translationCache.set(query, result);
+    while (translationCache.size > 200)
+        translationCache.delete(translationCache.keys().next().value);
+    try {
+        localStorage.setItem(cacheKey, JSON.stringify([...translationCache]));
+        reportStorageFailure('translation cache', false);
+    }
+    catch (e) {
+        reportStorageFailure('translation cache', true);
+    }
+}
+
+function decode(raw) {
+    const decoder = document.createElement('textarea');
+    const decoded = raw.replace(/&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]+);/gi, entity => {
+        decoder.innerHTML = entity;
+        return decoder.value;
+    });
+    return decoded;
+}
+
+function showTranslation(raw, source = 'MyMemory', record = false) {
+    const decoded = decode(raw);
+    $('translationText').textContent = decoded;
+    const query = visiblePhrase().trim();
+    if (record) recordTranslation(query, decoded, source);
+    // Keep existing favourites up to date without adding typing previews to history.
+    else if (editIndex < 0 && !draftPending) {
+        const fav = favorites.find(x => x.q === query);
+        if (fav && !fav.t) {
+            Object.assign(fav, { t: decoded, source });
+            renderSaved();
+            saveSession();
+        }
+    }
+}
+
+function translationStatus(text) {
+    $('translationStatus').textContent = text;
+}
+
+function cancelTranslation() {
+    clearTimeout(translationTimer);
+    translationTimer = null;
+    translationVersion++;
+    if (translationController) {
+        translationController.abort();
+        translationController = null;
+    }
+}
+
+function translationChanged() {
+    const query = visiblePhrase().trim();
+    $('translate').disabled = !query;
+    $('translationFallback').hidden = !query;
+    if (query)
+        $('translationFallback').href = 'https://translate.google.com/?sl=ko&tl=en&text=' + encodeURIComponent(query) + '&op=translate';
+    if (query === lastTranslationQuery)
+        return;
+    lastTranslationQuery = query;
+    cancelTranslation();
+    $('translationText').textContent = '';
+    if (!query) {
+        translationStatus('Add Korean characters to translate.');
+        return;
+    }
+    if (offlineLookup(query)) {
+        showTranslation(offlineLookup(query), 'Offline dictionary');
+        translationStatus('Offline dictionary');
+        return;
+    }
+    if (translationCache.has(query)) {
+        showTranslation(translationCache.get(query));
+        translationStatus('Cached translation · MyMemory');
+        return;
+    }
+    if ($('autoTranslate').checked) {
+        translationStatus('Waiting for you to finish typing…');
+        translationTimer = setTimeout(() => translatePhrase(), 1500);
+    }
+    else
+        translationStatus('Tap Translate to look up this phrase.');
+}
+
+async function translatePhrase({ forceOnline = false, record = false } = {}) {
+    const query = visiblePhrase().trim();
+    if (!query)
+        return;
+    cancelTranslation();
+    const version = translationVersion;
+    if (!forceOnline && offlineLookup(query)) {
+        showTranslation(offlineLookup(query), 'Offline dictionary', record);
+        translationStatus('Offline dictionary');
+        return;
+    }
+    if (translationCache.has(query)) {
+        showTranslation(translationCache.get(query), 'MyMemory', record);
+        translationStatus('Cached translation · MyMemory');
+        return;
+    }
+    if (new TextEncoder().encode(query).length > 500) {
+        translationStatus('Phrase too long for MyMemory (500 UTF-8 bytes per request). Try a shorter phrase or open Google Translate.');
+        return;
+    }
+    const controller = new AbortController();
+    translationController = controller;
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const previous = $('translationText').textContent;
+    translationStatus('Translating…');
+    try {
+        const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(query) + '&langpair=ko%7Cen';
+        const response = await fetch(url, { signal: controller.signal, credentials: 'omit' });
+        if (!response.ok)
+            throw Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (Number(data.responseStatus) !== 200)
+            throw Error(data.responseDetails || 'Translation service unavailable');
+        const result = data.responseData?.translatedText;
+        if (typeof result !== 'string' || !result.trim())
+            throw Error('No translation returned');
+        if (version !== translationVersion || query !== visiblePhrase().trim())
+            return;
+        saveTranslation(query, result);
+        showTranslation(result, 'MyMemory', record);
+        translationStatus('Machine translation · MyMemory');
+    }
+    catch (e) {
+        if (version !== translationVersion)
+            return;
+        $('translationText').textContent = previous || offlineLookup(query) || '';
+        translationStatus(e.name === 'AbortError' ? 'Translation timed out. Tap Translate to retry.' : 'Translation unavailable. Check your connection or daily API limit, then retry or open Google Translate.');
+    }
+    finally {
+        clearTimeout(timeout);
+        if (translationController === controller)
+            translationController = null;
+    }
+}
+
+// ============================================================================
+// Paste and English dictionary dialogs
+// Normalize incoming text without stripping punctuation or non-Hangul characters.
+
+// ============================================================================
+
+function normalizePasted(t) {
+    return t.normalize('NFC').replace(/\s+/g, ' ').trim();
+}
+
+function openDialog(id, focus) {
+    const d = $(id);
+    d.showModal();
+    $(focus).focus();
+}
+
+function pastePhrase(append) {
+    const text = normalizePasted($('pasteText').value);
+    if (!text) {
+        $('pasteStatus').textContent = 'Paste or enter text first.';
+        return;
+    }
+    if (!/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/u.test(text)) {
+        $('pasteStatus').textContent = 'No Korean letters found.';
+        return;
+    }
+    if (append)
+        commitPending(false, false);
+    const base = append ? committedPhrase().trimEnd() : '';
+    loadPhrase(base ? base + ' ' + text : text);
+    $('pasteText').value = '';
+    $('pasteDialog').close();
+    setFeedback(append ? 'Appended Korean text.' : 'Loaded Korean text. Tap a syllable to edit.');
+}
+
+function renderEnglish() {
+    const q = $('englishQuery').value.trim(), el = $('englishResults');
+    el.replaceChildren();
+    const results = searchEnglish(q);
+    $('searchCount').textContent = q ? results.length + ' match' + (results.length === 1 ? '' : 'es') : 'Search ' + dictionaryEntries.length + ' offline entries.';
+    for (const { k, meaning } of results) {
+        const b = document.createElement('button'), strong = document.createElement('strong'), rom = document.createElement('span'), sm = document.createElement('small');
+        strong.lang = 'ko';
+        strong.textContent = k;
+        rom.className = 'notice';
+        rom.textContent = romanizeText(k);
+        sm.textContent = meaning;
+        b.append(strong, rom, sm);
+        b.onclick = () => {
+            loadPhrase(k);
+            $('searchDialog').close();
+            setFeedback('Loaded ' + k + ' from the offline dictionary.');
+        };
+        el.append(b);
+    }
+}
+
+// ============================================================================
+// Bootstrap and DOM event wiring
+
+// ============================================================================
+
+function restoreTranslationCache() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+        if (Array.isArray(stored))
+            for (const pair of stored.slice(-200)) {
+                if (Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string')
+                    translationCache.set(pair[0], pair[1]);
+            }
+    }
+    catch (e) {
+        reportStorageFailure('translation cache', true);
+    }
+}
+
+function buildExamples() {
+    for (const ch of ['민', '박', '얀', '제', '주', '한', '글', '닭', '밥', '꽃']) {
+        let b = document.createElement('button');
+        b.textContent = ch;
+        b.lang = 'ko';
+        b.onclick = () => {
+            if (hasCompleteDraft() && editIndex < 0 && $('autoAdd').checked)
+                commitPending();
+            [initialIndex, vowelIndex, finalIndex] = decomposeSyllable(ch);
+            draftPending = true;
+            initialChosen = true;
+            refreshEditor();
+        };
+        $('examples').append(b);
+    }
+}
+
+function bindControls() {
+    $('speak').onclick = () => {
+        if (vowelIndex >= 0)
+            speak(composeDraft());
+    };
+    $('reset').onclick = () => {
+        resetDraft();
+        renderDraft();
+        refreshEditor();
+        setFeedback('Syllable reset; phrase unchanged.');
+    };
+    $('add').onclick = () => commitPending(true);
+    $('space').onclick = () => {
+        commitPending();
+        if (committedRows.length && committedRows.at(-1)[0] !== ' ') {
+            committedRows.push([' ', '']);
+            refreshEditor();
+            setFeedback('Space added.');
+        }
+    };
+    $('speakWord').onclick = () => {
+        commitPending();
+        if (committedPhrase().trim())
+            speak(committedPhrase().trim());
+    };
+    $('back').onclick = () => {
+        if (editIndex >= 0) {
+            const [removed] = committedRows.splice(editIndex, 1);
+            resetDraft();
+            refreshEditor();
+            setFeedback('Removed selected ' + removed[0] + '.');
+            return;
+        }
+        if (initialChosen || vowelIndex >= 0 || finalIndex !== 0) {
+            resetDraft();
+            refreshEditor();
+            setFeedback('Removed current syllable.');
+            return;
+        }
+        resetDraft();
+        const removed = committedRows.pop();
+        refreshEditor();
+        setFeedback(removed ? 'Removed ' + (removed[0] === ' ' ? 'space' : removed[0]) + '.' : '');
+    };
+    $('clear').onclick = () => {
+        committedRows = [];
+        resetDraft();
+        refreshEditor();
+        setFeedback('Phrase cleared.');
+    };
+    $('copy').onclick = async () => {
+        commitPending();
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(committedPhrase());
+            }
+            else {
+                const t = document.createElement('textarea');
+                t.value = committedPhrase();
+                document.body.append(t);
+                t.select();
+                const ok = document.execCommand('copy');
+                t.remove();
+                if (!ok)
+                    throw Error('copy unavailable');
+            }
+            setFeedback('Copied your phrase.');
+        }
+        catch (e) {
+            setFeedback('Copy unavailable. Select Korean text and copy manually.');
+        }
+    };
+    $('sort').onchange = () => {
+        buildKeys();
+        renderDraft();
+        saveSession();
+    };
+    $('layout').onchange = () => {
+        applyLayout();
+        saveSession();
+    };
+    $('compound').onchange = () => {
+        saveSession();
+        setFeedback($('compound').checked ? 'Combine letters enabled.' : 'Direct letter replacement enabled.');
+    };
+    $('autoAdd').onchange = refreshEditor;
+    $('slow').onchange = saveSession;
+    $('fav').onclick = () => toggleFavorite(visiblePhrase().trim(), $('translationText').textContent);
+    $('clearHistory').onclick = () => {
+        history = [];
+        renderSaved();
+        flushSession();
+    };
+    $('translate').onclick = () => {
+        commitPending();
+        translatePhrase({ record: true });
+    };
+    $('onlineTranslate').onclick = () => {
+        commitPending();
+        translatePhrase({ forceOnline: true, record: true });
+    };
+    $('autoTranslate').onchange = () => {
+        saveSession();
+        cancelTranslation();
+        lastTranslationQuery = null;
+        translationChanged();
+    };
+    $('pasteOpen').onclick = () => {
+        $('pasteStatus').textContent = '';
+        openDialog('pasteDialog', 'pasteText');
+    };
+    $('searchOpen').onclick = () => {
+        renderEnglish();
+        openDialog('searchDialog', 'englishQuery');
+    };
+    for (const b of document.querySelectorAll('[data-close]'))
+        b.onclick = () => $(b.dataset.close).close();
+    $('pasteReplace').onclick = () => pastePhrase(false);
+    $('pasteAppend').onclick = () => pastePhrase(true);
+    $('englishQuery').oninput = renderEnglish;
+}
+
+function initialize() {
+    restoreTranslationCache();
+    bindControls();
+    window.addEventListener('pagehide', flushSession);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushSession();
+    });
+    buildExamples();
+    restoreSession();
+    applyLayout();
+    buildKeys();
+    if ('speechSynthesis' in window)
+        speechSynthesis.getVoices();
+    renderDraft();
+    refreshEditor();
+    renderSaved();
+}
+initialize();
+    </script>
+  </body>
+</html>
