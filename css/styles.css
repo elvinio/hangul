@@ -1164,3 +1164,19 @@ dialog .actions {
     position: relative;
   }
 }
+
+/* Fixed update prompt: keep editor and keyboard geometry stable. */
+#pwaUpdatePanel {
+  position: fixed;
+  z-index: 10;
+  inset: auto max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) auto;
+  max-width: min(22rem, calc(100% - 1.5rem));
+  box-sizing: border-box;
+  padding: .8rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: .8rem;
+  box-shadow: 0 .25rem 1.25rem #0003;
+}
+#pwaUpdatePanel p { margin: 0 0 .5rem; }
+#pwaInstallPanel details { margin-top: .5rem; }

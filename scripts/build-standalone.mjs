@@ -11,6 +11,7 @@ const sourceOrder = [
   'js/dictionary.mjs',
   'js/pronunciation.mjs',
   'js/translation.mjs',
+  'js/pwa.mjs',
   'js/app.mjs',
 ];
 
@@ -42,6 +43,7 @@ if (!html.includes(cssTag) || !html.includes(jsTag)) {
 const output = resolve(process.argv[2] ?? 'dist/hangul-builder.html');
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, html
+  .replace(/^[ \t]*<!-- PWA_(HEAD|UI)_START -->[\s\S]*?<!-- PWA_\1_END -->\n/gm, '')
   .replace(cssTag, () => '<style>\n' + css + '</style>')
   .replace(jsTag, () => '<script>\n(() => {\n\'use strict\';\n' + script + '\n})();\n</script>'));
 console.log(output);

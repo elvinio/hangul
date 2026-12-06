@@ -5,6 +5,12 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width,initial-scale=1" name="viewport"/>
     <title>Hangul Builder v6.4</title>
+    <!-- PWA_HEAD_START -->
+    <meta name="theme-color" content="#2348a7"/>
+    <link rel="manifest" href="./manifest.webmanifest"/>
+    <link rel="icon" href="./icons/icon-192.png" type="image/png"/>
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"/>
+    <!-- PWA_HEAD_END -->
     <link rel="stylesheet" href="./css/styles.css"/>
   </head>
   <body>
@@ -106,6 +112,21 @@
         <p class="notice">Works offline for syllable building. Audio requires a Korean text-to-speech voice in your browser or device; some voices require internet. Translation uses MyMemory and sends your assembled Korean phrase to that service over the internet. Automatic online translation waits 1.5 seconds after you edit the phrase. Built-in dictionary entries and imported entries are available offline. Component glosses and conjugation labels are approximate, not full sentence translations. Tap Translate to record a lookup in history, or Online to bypass the offline dictionary and use MyMemory (or its cached result). Automatic previews do not enter history. Results may be inaccurate for incomplete words. Cached translations remain on this device when local storage is available.</p>
       </section>
       <p class="notice">Keyboard order: most frequent first, based on <a href="https://ftp.kref.altervista.org/kreffrequency.html" rel="noopener noreferrer" style="color:var(--accent)" target="_blank">a frequency analysis of 7,000 Korean words</a> (17,691 syllables). Actual frequencies vary by text; ties follow the source order.</p>
+      <!-- PWA_UI_START -->
+      <section id="pwaInstallPanel" hidden>
+        <h2>Install Hangul Builder</h2>
+        <p id="pwaStatus" class="notice" role="status">Preparing the app for offline use…</p>
+        <button type="button" id="pwaInstall" class="primary" hidden>Install app</button>
+        <details id="pwaInstallHelp">
+          <summary>How to install</summary>
+          <p class="notice">On iPhone or iPad, open this page in Safari and use Share → Add to Home Screen. On supported desktop and Android browsers, use the install option in the address bar or browser menu.</p>
+        </details>
+      </section>
+      <aside id="pwaUpdatePanel" aria-label="App update" hidden>
+        <p id="pwaUpdateStatus" role="status"></p>
+        <button type="button" id="pwaUpdate" class="primary">Update now</button>
+      </aside>
+      <!-- PWA_UI_END -->
       <dialog aria-labelledby="pasteTitle" id="pasteDialog">
         <div class="dialogHead">
           <h2 id="pasteTitle">Paste Korean text</h2>

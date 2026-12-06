@@ -1,3 +1,4 @@
+import { setupPwa } from './pwa.mjs';
 import { INITIAL_LETTERS, INITIAL_ROMANIZATION, VOWEL_LETTERS, VOWEL_ROMANIZATION, FINAL_LETTERS, FINAL_ROMANIZATION, frequencyOrder, shapeOrder, decomposeSyllable, compoundInitial, compoundVowel } from './hangul.mjs';
 import { compoundFinal, applyPhrasePronunciation, romanizeText } from './pronunciation.mjs';
 import { norm, importedRows, setImportedRows, rebuildDictionary, dictionarySize, dictionaryStats, offlineLookup, predictionMatches, searchEnglish, parseImport } from './dictionary.mjs';
@@ -745,3 +746,11 @@ const { cancelTranslation, translationChanged, translatePhrase, restoreTranslati
     createTranslation({ $, visiblePhrase, reportStorageFailure, onTranslation });
 
 initialize();
+window.addEventListener('online', refreshTranslationConnection);
+window.addEventListener('offline', refreshTranslationConnection);
+setupPwa({ flushSession });
+
+function refreshTranslationConnection() {
+    invalidateTranslationQuery();
+    translationChanged();
+}

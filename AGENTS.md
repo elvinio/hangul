@@ -13,7 +13,7 @@
 | Editor state, event wiring, suggestions UI, storage, saved phrases and speech | `js/app.mjs`; search for its section headers |
 | Built-in words only | `data/tourist.mjs`, `data/vocabulary.mjs`, `data/predicates.mjs` |
 | Standalone export | `scripts/build-standalone.mjs` |
-| Installability and service-worker work | `docs/pwa-plan.md`; not implemented yet |
+| Installability, offline and updates | `manifest.webmanifest`, `sw.js`, `js/pwa.mjs`, `icons/`, `docs/pwa-plan.md` |
 
 ## Behavior to preserve
 
@@ -24,7 +24,7 @@
 - Offline lookup precedes cached and online translation in the normal flow. Preserve request invalidation when the phrase changes. Do not render dictionary or translation text as HTML.
 - Preserve localStorage keys and formats unless implementing an explicit migration: `hangul-builder-v6-session` (editor/settings, history and favourites), `hangul-builder-dictionary-import-v1` (imported rows), `hangul-builder-v3-translations` (cache). Data is browser-local; do not assume it follows a change of origin.
 - Keep the static site deployable beneath a path such as `/hangul/`. Use relative assets, no framework, and no remote dependency for the offline dictionary. The standalone file is generated; never edit or commit it by hand.
-- Keep browser and DOM dependencies out of the Hangul, pronunciation and dictionary engines. If adding a runtime module, add it to the standalone export order and the future precache list.
+- Keep browser and DOM dependencies out of the Hangul, pronunciation and dictionary engines. If adding a runtime module, add it to the standalone export order and the `ASSETS` inventory in `sw.js`. When touching any cached asset or the worker, run `node scripts/pwa-revision.mjs` and commit the updated `sw.js`. Never intercept third-party translations or unrelated navigation. Keep the staged update manual and flush the editor before reloading.
 
 ## Run and verify
 

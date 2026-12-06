@@ -1,6 +1,6 @@
 # Hangul Builder PWA plan
 
-**Status:** Phase 0 (source split and verification) is the scope of this change. No service worker, manifest, or production deploy is included.
+**Status:** The source split, manifest, install UI and service worker are implemented. The test suite exercises Chromium installability, offline relaunch, same-origin storage, update acceptance and recovery from a failed precache. Physical iOS/Android installation and production rollout are manual release checks.
 
 ## 0. Establish the baseline
 
@@ -16,7 +16,7 @@ Keep the dependency-free static site and downloadable one-file export. Preserve 
 
 - Add a root-level `sw.js`. Precache the app shell and the entire local dependency graph (HTML, CSS, all runtime JS and data modules, manifest, icons). Fail installation if any required asset fails, leaving the previous good worker active.
 - Use a versioned cache name prefixed specifically for Hangul Builder. For in-scope navigations, serve the matching cached shell, and serve its same-version assets from that cache. Skip foreign origins, non-GET requests, and unrelated same-origin pages. Never cache MyMemory or Google Translate requests/responses in the worker; keep existing app-level cache behavior.
-- Keep the old cache available while old clients still run. On a waiting update, prompt before reloading, flush the current session, then activate/reload once. Explicitly test open tabs, an offline relaunch, and a failed precache. Delete only the app's older caches once activation is safe. Document how to roll back by deploying the prior content as a new cache revision.
+- Keep the old active cache until the user applies the waiting update or all old clients close. Flush the current session before reloading. Other open tabs get a reload notice rather than an automatic reload; all runtime modules are loaded eagerly. Activation cleans up only older caches for this exact scope. After changing a cached asset, run `node scripts/pwa-revision.mjs`. To roll back, redeploy the known-good source and its matching worker revision together; an existing client will see it as a new update.
 - In offline mode keep composition, pronunciation text, dictionary search/import, history and favourites available. Show that online translation needs connectivity; browser TTS availability remains device-dependent. First offline launch requires a successful prior online load and worker installation.
 
 ## 3. Release checks

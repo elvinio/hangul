@@ -53,6 +53,8 @@ export function createTranslation({ $, visiblePhrase, reportStorageFailure, onTr
         }
     }
 
+    const offlineStatus = 'Offline. The local dictionary is available; online translation needs a connection.';
+
     function translationChanged() {
         const query = visiblePhrase().trim();
         $('translate').disabled = !query;
@@ -79,6 +81,10 @@ export function createTranslation({ $, visiblePhrase, reportStorageFailure, onTr
             translationStatus('Cached translation · MyMemory');
             return;
         }
+        if (navigator.onLine === false) {
+            translationStatus(offlineStatus);
+            return;
+        }
         if ($('autoTranslate').checked) {
             translationStatus('Waiting for you to finish typing…');
             translationTimer = setTimeout(() => translatePhrase(), 1500);
@@ -102,6 +108,10 @@ export function createTranslation({ $, visiblePhrase, reportStorageFailure, onTr
         if (translationCache.has(query)) {
             showTranslation(translationCache.get(query), 'MyMemory', record);
             translationStatus('Cached translation · MyMemory');
+            return;
+        }
+        if (navigator.onLine === false) {
+            translationStatus(offlineStatus);
             return;
         }
         if (new TextEncoder().encode(query).length > 500) {
