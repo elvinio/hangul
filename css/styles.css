@@ -1,0 +1,1166 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5fa;
+  --panel: #fff;
+  --ink: #182237;
+  --muted: #56647a;
+  --line: #d9e0eb;
+  --accent: #234fc6;
+  --soft: #e8efff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px system-ui,-apple-system,sans-serif;
+}
+
+main {
+  margin: auto;
+}
+
+h1 {
+  margin: 0 0 4px;
+}
+
+p {
+  margin: 5px 0 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.result {
+  position: sticky;
+  z-index: 2;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #0001;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.glyph {
+  font-size: 76px;
+  line-height: 1.1;
+  text-align: center;
+  font-family: system-ui,sans-serif;
+}
+
+.roman {
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.parts {
+  color: var(--muted);
+}
+
+.result .actions {
+  grid-column: 1/-1;
+}
+
+.actions button {
+  flex: 1;
+  min-width: 80px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 9px;
+  padding: 10px;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+button[disabled] {
+  opacity: .45;
+  cursor: default;
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 10px 0;
+  padding: 12px;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 9px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(49px,1fr));
+  gap: 5px;
+}
+
+.key {
+  min-height: 60px;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.key span {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.key small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.key[aria-pressed=true] {
+  border: 2px solid var(--accent);
+  padding: 4px 1px;
+}
+
+.examples {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.examples button {
+  padding: 7px 12px;
+}
+
+.word {
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.note {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+  min-height: 18px;
+}
+
+.status {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 18px;
+  margin: 4px 0;
+}
+
+label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    --bg: #111827;
+    --panel: #1d293a;
+    --ink: #edf3ff;
+    --muted: #adbad0;
+    --line: #394960;
+    --accent: #94b2ff;
+    --soft: #293e65;
+  }
+  button.primary {
+    color: #142040;
+  }
+}
+
+@media (max-width:380px) {
+  main {
+    padding: 9px;
+  }
+  .keys {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+  }
+  .glyph {
+    font-size: 64px;
+  }
+  .key small {
+    font-size: 11px;
+  }
+}
+
+.wordPanel {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  min-width: 0;
+}
+
+.wordHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.word {
+  font-size: 30px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  min-height: 40px;
+  margin-top: 3px;
+}
+
+.wordRoman {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  min-height: 18px;
+  margin: 2px 0 6px;
+}
+
+.wordPanel .actions button {
+  min-width: 52px;
+  padding: 7px 5px;
+  font-size: 13px;
+}
+
+.wordPanel .actions {
+  gap: 5px;
+}
+
+.feedback {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.wordPlaceholder {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.wordPanel h2 {
+  margin: 0;
+}
+
+.wordPanel .wordRoman {
+  overflow: auto;
+}
+
+.translation {
+  margin-top: 8px;
+  padding-top: 8px;
+  display: grid;
+}
+
+.translationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.translationHeader button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 35px;
+}
+
+.translationText {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+.translationText:empty {
+  display: none;
+}
+
+.translationStatus {
+  color: var(--muted);
+}
+
+.translationFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.translationFooter label {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.translationFooter a {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.translationFooter a[hidden] {
+  display: none;
+}
+
+@media (max-height:550px) {
+  .result {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* v4: compact two-part results and persistent three-column keyboard */
+
+main {
+  padding: 10px;
+  max-width: 780px;
+}
+
+h1 {
+  font-size: 20px;
+}
+
+main>p {
+  font-size: 13px;
+  margin: 3px 0 6px;
+}
+
+.result {
+  display: block;
+  top: 0;
+  border-radius: 12px;
+  max-height: none;
+  overflow: visible;
+}
+
+.wordPanel {
+  border: 0;
+  padding: 0;
+}
+
+.phraseGrid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.phraseSide {
+  min-width: 0;
+}
+
+.wordHeading {
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+
+.wordHeading .notice {
+  font-size: 10px;
+}
+
+.result .word {
+  margin: 4px 0 0;
+}
+
+.result .word.wordPlaceholder {
+  font-size: 14px;
+}
+
+.wordPanel .wordRoman {
+  font-size: 12px;
+  min-height: 0;
+  margin: 2px 0 4px;
+  max-height: 38px;
+}
+
+.translation {
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 0 0 8px;
+  margin: 0;
+  min-width: 0;
+  gap: 3px;
+}
+
+.translationHeader {
+  font-size: 12px;
+}
+
+.translationText {
+  font-size: 17px;
+  line-height: 1.25;
+  max-height: 70px;
+}
+
+.translationStatus {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.result .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.result .actions button {
+  font-size: 12px;
+  min-width: 0;
+  padding: 5px 4px;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.translationFooter {
+  margin: 4px 0 1px;
+}
+
+.translationFooter label,.translationFooter a {
+  font-size: 11px;
+}
+
+.translationFooter input {
+  margin: 0;
+}
+
+.syllablePanel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 6px;
+}
+
+.result .glyph {
+  font-size: 34px;
+  flex: 0 0 38px;
+  text-align: left;
+}
+
+.syllableDetails {
+  min-width: 38px;
+  flex: 1;
+}
+
+.roman {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.parts {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.result .syllableActions {
+  flex: 0 1 auto;
+}
+
+.result .syllableActions button {
+  padding: 5px 7px;
+  min-height: 36px;
+}
+
+.result .note,.feedback {
+  font-size: 10px;
+  line-height: 1.25;
+  min-height: 0;
+  margin-top: 3px;
+}
+
+.inputColumns {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+  align-items: start;
+}
+
+.inputColumns section {
+  padding: 5px;
+  margin: 0;
+  min-width: 0;
+  border-radius: 9px;
+}
+
+.inputColumns h2 {
+  font-size: 13px;
+  line-height: 1.2;
+  margin: 1px 0 6px;
+  white-space: nowrap;
+}
+
+.inputColumns h2 span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.inputColumns .keys {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 3px;
+}
+
+.inputColumns .key {
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 0;
+  border-radius: 6px;
+}
+
+.inputColumns .key[aria-pressed=true] {
+  padding: 2px 0;
+}
+
+.inputColumns .key span {
+  font-size: 23px;
+}
+
+.inputColumns .key small {
+  font-size: 10px;
+}
+
+.inputColumns .key[aria-pressed=true] small {
+  color: var(--ink);
+}
+
+@media (min-width:480px) {
+  .inputColumns {
+    gap: 8px;
+  }
+  .inputColumns section {
+    padding: 8px;
+  }
+  .inputColumns .keys {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 4px;
+  }
+  .inputColumns h2 span {
+    display: inline;
+  }
+  .result .actions button {
+    font-size: 13px;
+  }
+  .result .glyph {
+    font-size: 40px;
+    flex-basis: 48px;
+  }
+  .roman {
+    font-size: 20px;
+  }
+}
+
+@media (max-width:340px) {
+  main {
+    padding: 5px;
+  }
+  .result {
+    padding: 6px;
+  }
+  .result .actions button {
+    font-size: 11px;
+    padding: 4px 2px;
+  }
+  .result .syllableActions button {
+    padding: 4px;
+  }
+  .inputColumns section {
+    padding: 3px;
+  }
+  .inputColumns h2 {
+    font-size: 12px;
+  }
+}
+
+:root {
+  --initial: #245ec0;
+  --vowel: #137447;
+  --final: #995b12;
+  --initialbg: #eaf1ff;
+  --vowelbg: #e7f6ed;
+  --finalbg: #fff1dd;
+}
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    --initial: #a8c6ff;
+    --vowel: #8de1b0;
+    --final: #ffd08a;
+    --initialbg: #263c60;
+    --vowelbg: #213f34;
+    --finalbg: #493822;
+  }
+}
+
+#initial,.initialPart {
+  --group: var(--initial);
+  --groupbg: var(--initialbg);
+}
+
+#vowel,.vowelPart {
+  --group: var(--vowel);
+  --groupbg: var(--vowelbg);
+}
+
+#final,.finalPart {
+  --group: var(--final);
+  --groupbg: var(--finalbg);
+}
+
+.key span,.part {
+  color: var(--group);
+}
+
+.part {
+  font-weight: 750;
+  background: var(--groupbg);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.key[aria-pressed=true] {
+  background: var(--groupbg);
+  border-color: var(--group);
+  color: var(--group);
+}
+
+.wordChar {
+  font-size: inherit;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  border-bottom: 1px dotted var(--muted);
+  border-radius: 2px;
+  line-height: 1.2;
+}
+
+.wordChar.editing {
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+}
+
+.wordSpace {
+  white-space: pre;
+}
+
+.wordRoman {
+  overflow-wrap: anywhere;
+}
+
+.spoken {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.spoken strong {
+  color: var(--ink);
+}
+
+.options {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.options label {
+  font-size: 12px;
+}
+
+.options select {
+  font: inherit;
+  font-size: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px;
+}
+
+.suggestions {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.suggestions:empty {
+  display: none;
+}
+
+.suggestions button {
+  flex: 0 0 auto;
+  max-width: 145px;
+  text-align: left;
+  padding: 4px 7px;
+  font-size: 13px;
+}
+
+.suggestions small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: normal;
+}
+
+.savedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+
+.savedRow .load {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.savedRow small {
+  display: block;
+  color: var(--muted);
+}
+
+.savedRow button {
+  padding: 6px;
+}
+
+.savedHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+
+.savedHead button {
+  font-size: 12px;
+  padding: 5px;
+}
+
+.wordHeading button {
+  padding: 0 5px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.inputColumns section:nth-child(1) h2 {
+  color: var(--initial);
+}
+
+.inputColumns section:nth-child(2) h2 {
+  color: var(--vowel);
+}
+
+.inputColumns section:nth-child(3) h2 {
+  color: var(--final);
+}
+
+.inputColumns .key small {
+  overflow-wrap: anywhere;
+}
+
+.result .syllableActions button {
+  white-space: normal;
+}
+
+.result .glyph {
+  flex-basis: 38px;
+}
+
+.savedEmpty {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Keep the touch keyboard stationary as previews and translations change. */
+
+.result .word {
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  overflow: auto;
+}
+
+.result .wordRoman {
+  height: 30px;
+  max-height: 30px;
+  overflow: auto;
+}
+
+.result .spoken {
+  height: 30px;
+  max-height: 30px;
+  overflow: auto;
+}
+
+.result .translationText {
+  display: block;
+  height: 58px;
+  max-height: 58px;
+  overflow: auto;
+}
+
+.result .translationText:empty {
+  display: block;
+}
+
+.result .translationStatus {
+  height: 30px;
+  overflow: auto;
+}
+
+.result .suggestions {
+  display: flex;
+}
+
+.result .suggestions:empty {
+  display: flex;
+}
+
+.result .note,.result .feedback {
+  height: 25px;
+  min-height: 25px;
+  overflow: auto;
+  margin-top: 2px;
+}
+
+.result .note:empty {
+  display: block;
+}
+
+.result .wordChar.draft {
+  color: var(--accent);
+  background: var(--soft);
+  border-bottom: 2px solid var(--accent);
+}
+
+.result .wordHeading {
+  min-height: 24px;
+}
+
+/* Fixed-size result slots, with an explicit expanded view. */
+.result .translationHeader button {
+  font-size: 11px; padding: 2px 6px; min-height: 22px; height: 22px;
+  white-space: nowrap;
+}
+.result .translationHeader { gap: 3px; }
+.result .wordChar.editing { color: var(--accent); }
+#storageWarning { color: var(--ink); }
+
+
+.result {
+  padding: 7px;
+  margin: 5px 0 7px;
+}
+
+.result .wordHeading,.result .translationHeader {
+  height: 24px;
+  min-height: 24px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.result .wordHeading .notice {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result .word,.result .translationText {
+  height: 34px;
+  min-height: 34px;
+  max-height: 34px;
+  margin: 0;
+  overflow: auto;
+}
+
+.result .word {
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.result .wordRoman,.result .translationStatus {
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  margin: 1px 0;
+  overflow: auto;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.result .spoken,.result .note,.result .note:empty {
+  display: none;
+}
+
+.result .translationFooter {
+  height: 20px;
+  min-height: 20px;
+  margin: 2px 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.result .phraseActions {
+  margin-top: 3px;
+}
+
+.result .actions button {
+  min-height: 34px;
+}
+
+.result .suggestions {
+  height: 40px;
+  min-height: 40px;
+  padding: 2px 0;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.result .suggestions button {
+  height: 35px;
+  max-height: 35px;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 2px 6px;
+}
+
+.result .suggestions small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result .suggestions .suggestionHint {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.result .syllablePanel {
+  height: 47px;
+  margin-top: 2px;
+  padding-top: 3px;
+  overflow: hidden;
+}
+
+.result .syllableDetails {
+  overflow: hidden;
+  max-height: 42px;
+}
+
+.result .feedback {
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: auto;
+  margin: 1px 0 0;
+}
+
+.result[data-layout="detailed"] .word,.result[data-layout="detailed"] .translationText {
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+}
+
+.result[data-layout="detailed"] .wordRoman,.result[data-layout="detailed"] .translationStatus {
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  white-space: normal;
+  line-height: 14px;
+}
+
+.result[data-layout="detailed"] .spoken,.result[data-layout="detailed"] .note,.result[data-layout="detailed"] .note:empty {
+  display: block;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  overflow: auto;
+  line-height: 13px;
+  margin: 2px 0 0;
+}
+
+.result[data-layout="detailed"] .feedback {
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  white-space: normal;
+  line-height: 13px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 3px 0 6px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 29px;
+  white-space: nowrap;
+}
+
+.options label select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+.options button {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 5px;
+}
+
+.options input {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.key small {
+  white-space: nowrap;
+}
+
+.wordLiteral {
+  white-space: pre-wrap;
+}
+
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  width: min(94vw,500px);
+  max-height: 85dvh;
+  overflow: auto;
+  box-shadow: 0 10px 40px #0004;
+}
+
+dialog::backdrop {
+  background: #0007;
+}
+
+dialog h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+dialog .dialogHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+dialog .dialogHead button {
+  padding: 5px 10px;
+}
+
+dialog textarea,dialog input[type=search] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+dialog textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+dialog .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.searchResults {
+  max-height: 45dvh;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.searchResults button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 5px 0;
+  padding: 8px;
+}
+
+.searchResults strong {
+  font-size: 21px;
+  margin-right: 8px;
+}
+
+.searchResults small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.searchResults .notice {
+  padding: 5px 0;
+}
+
+@media (max-width:380px) {
+  .result .wordHeading .notice {
+    font-size: 9px;
+  }
+  .result .actions button {
+    font-size: 11px;
+  }
+  .options label {
+    font-size: 11px;
+  }
+}
+
+@media (max-height:550px) {
+  .result {
+    position: relative;
+  }
+}
